@@ -158,3 +158,11 @@ def test_stats():
     _, _, acq = make(StabilitySettings(duration_s=60).to_plan())
     st = stability_stats(acq.run().readings)
     assert st["n"] == 60 and 0 < st["cv_pct"] < 2
+
+
+def test_trend_only_for_long_runs():
+    _, _, acq = make(StabilitySettings(duration_s=300).to_plan())
+    assert stability_stats(acq.run().readings)["drift_pct_per_h"] != \
+        stability_stats(acq.result.readings)["drift_pct_per_h"]  # nan
+    _, _, acq = make(LongStabilitySettings().to_plan())
+    assert abs(stability_stats(acq.run().readings)["drift_pct_per_h"]) < 5

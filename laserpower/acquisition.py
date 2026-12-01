@@ -19,6 +19,7 @@ from .meter import CHUNK, MeterError, PowerMeter
 from .settings import SAMPLE_PERIOD_S, Segment
 
 POLL_INTERVAL_S = 0.4
+TREND_MIN_SPAN_S = 600.0  # a drift rate is only meaningful over runs at least this long
 STALL_TIMEOUT_S = 3.0  # no samples for this long => meter considered lost
 
 
@@ -185,7 +186,8 @@ def stability_stats(readings: list[Reading]) -> dict | None:
            "cv_pct": 100 * _sd(p) / m if m else float("nan"),
            "range_pct": 100 * (max(p) - min(p)) / m if m else float("nan"),
            "drift_pct_per_h": float("nan")}
-    if len(p) >= 3 and m:
+    span = readings[-1].t_s - readings[0].t_s
+    if len(p) >= 3 and m and span >= TREND_MIN_SPAN_S:
         slope, _, _ = _fit([r.t_s for r in readings], p)  # W per s
         out["drift_pct_per_h"] = 100 * slope * 3600 / m
     return out
