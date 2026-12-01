@@ -1,0 +1,580 @@
+"""Textual user interface."""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import fields
+from pathlib import Path
+
+from rich.table import Table
+from rich.text import Text
+from textual import work
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.css.query import NoMatches
+from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.widgets import (Button, Checkbox, Collapsible, Footer, Header, Input, Label,
+                             ProgressBar, Static, TabbedContent, TabPane)
+from textual_plotext import PlotextPlot
+
+from .acquisition import (POLL_INTERVAL_S, STALL_TIMEOUT_S, Acquisition, Reading,
+                          linearity_stats, stability_stats)
+from .clock import Clock
+from .meter import MeterError, PowerMeter, SimulatedMeter
+from .settings import MODES, parse_settings, plan_duration_s, plan_readings
+from .storage import CsvRecorder, RunInfo
+
+# Edited settings apply to a single run; afterwards the fields go back to the defaults.
+RESET_AFTER_RUN = True
+
+
+def format_power(w: float) -> str:
+    a = abs(w)
+    if a >= 1:
+        return f"{w:.4f} W"
+    if a >= 1e-3:
+        return f"{w * 1e3:.4f} mW"
+    if a >= 1e-6:
+        return f"{w * 1e6:.3f} µW"
+    return f"{w * 1e9:.1f} nW"
+
+
+def format_hms(s: float) -> str:
+    s = int(round(max(0, s)))
+    h, rem = divmod(s, 3600)
+    m, sec = divmod(rem, 60)
+    return f"{h}:{m:02d}:{sec:02d}" if h else f"{m}:{sec:02d}"
+
+
+def _wid(mode: str, name: str) -> str:
+    return f"{mode}__{name}"
+
+
+class LaserPowerApp(App):
+    TITLE = "Laser power meter"
+    CSS = """
+    #main { padding: 0 1; }
+    .row { height: auto; margin-bottom: 1; align-vertical: middle; }
+    Input { height: 1; border: none; padding: 0 1; }
+    Button { height: 1; min-width: 10; border: none; }
+    #conn { width: 1fr; }
+    #live { width: 28; text-style: bold; color: $accent; content-align: right middle; }
+    #wl-label { width: 28; }
+    #live { height: 1; }
+    #conn { height: 1; }
+    #wavelength { width: 12; }
+    #wl-range { margin-left: 2; color: $text-muted; }
+    Button { margin-right: 1; }
+    .frow { height: 1; margin-bottom: 0; }
+    .flabel { width: 46; height: 1; }
+    .finput { width: 14; }
+    .funit { width: 6; margin-left: 1; height: 1; }
+    .estimate { margin: 0 0 1 0; color: $text-muted; }
+    #modes TabPane { padding: 1 1 0 1; }
+    Collapsible { margin-bottom: 1; }
+    Checkbox { height: 1; border: none; padding: 0; }
+    ProgressBar { width: 1fr; }
+    Bar { width: 1fr; }
+    .estimate.bad { color: $error; }
+    #banner { height: auto; padding: 0 1; margin-bottom: 1; }
+    #banner.prompt { background: $warning; color: $text; text-style: bold; padding: 1; }
+    #status { margin-bottom: 1; }
+    #results { height: 20; }
+    #plot { width: 2fr; min-width: 40; }
+    #stats { width: 1fr; min-width: 36; padding-left: 2; }
+    #continue { display: none; }
+    """
+
+    BINDINGS = [
+        Binding("ctrl+r", "reconnect", "Reconnect"),
+        Binding("ctrl+s", "start", "Start"),
+        Binding("escape", "stop", "Stop"),
+        Binding("ctrl+u", "sim_unplug", "Sim: unplug/replug"),
+    ]
+
+    def __init__(self, meter: PowerMeter, clock: Clock | None = None,
+                 output_dir: str | Path = "data") -> None:
+        super().__init__()
+        self.meter = meter
+        self.clock = clock or Clock()
+        self.output_dir = str(output_dir)
+        self._quit = threading.Event()
+        self._connecting = False
+        self._acquiring = False
+        self._acq: Acquisition | None = None
+        self._readings: list[Reading] = []
+        self._run_mode = "short"
+        self._wavelength: int | None = None
+
+    # ---------------------------------------------------------------- layout
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll(id="main"):
+            with Horizontal(classes="row"):
+                yield Static("", id="conn")
+                yield Button("Reconnect", id="reconnect", variant="warning")
+                yield Static("— ", id="live")
+            with Vertical(id="config"):
+                with Horizontal(classes="row"):
+                    yield Label("Detection wavelength (nm)", id="wl-label")
+                    yield Input("", id="wavelength", type="integer")
+                    yield Button("Set", id="set-wl")
+                    yield Static("", id="wl-range")
+                with TabbedContent(id="modes"):
+                    for key, spec in MODES.items():
+                        with TabPane(spec.title, id=key):
+                            yield Static(spec.description, classes="estimate")
+                            defaults = spec.settings_cls()
+                            for f in fields(defaults):
+                                md = f.metadata
+                                if md["kind"] == "bool":
+                                    yield Checkbox(md["label"], getattr(defaults, f.name),
+                                                   id=_wid(key, f.name))
+                                else:
+                                    with Horizontal(classes="frow"):
+                                        yield Label(md["label"], classes="flabel")
+                                        yield Input(f"{getattr(defaults, f.name):g}",
+                                                    type="number", id=_wid(key, f.name),
+                                                    classes="finput")
+                                        yield Label(md["unit"], classes="funit")
+                            yield Static("", id=f"{key}__estimate", classes="estimate")
+                with Collapsible(title="Output & run info", collapsed=True):
+                    with Horizontal(classes="frow"):
+                        yield Label("Light source name (blank = wavelength)", classes="flabel")
+                        yield Input("", id="light-source", classes="finput")
+                    with Horizontal(classes="frow"):
+                        yield Label("Power meter name", classes="flabel")
+                        yield Input(self.meter.name.split(" ")[0], id="meter-name",
+                                    classes="finput")
+                    with Horizontal(classes="frow"):
+                        yield Label("Measuring location", classes="flabel")
+                        yield Input("OBJECTIVE_FOCAL", id="location", classes="finput")
+                    with Horizontal(classes="frow"):
+                        yield Label("Output folder", classes="flabel")
+                        yield Input(self.output_dir, id="out-dir", classes="finput")
+            with Horizontal(classes="row"):
+                yield Button("Start", id="start", variant="success")
+                yield Button("Stop", id="stop", variant="error", disabled=True)
+                yield Button("Continue ▶", id="continue", variant="primary")
+                yield Button("Reset defaults", id="reset")
+            yield Static("", id="banner")
+            yield Static("Idle", id="status")
+            yield ProgressBar(total=100, show_eta=False, id="progress")
+            with Horizontal(id="results"):
+                yield PlotextPlot(id="plot")
+                yield Static("", id="stats")
+        yield Footer()
+
+    # ----------------------------------------------------------------- start
+    def on_mount(self) -> None:
+        self.sub_title = "simulated meter" if isinstance(self.meter, SimulatedMeter) else ""
+        self.run_worker(self._monitor_loop, thread=True, group="monitor", exclusive=True)
+        for key in MODES:
+            self._update_estimate(key)
+        self._draw_plot()
+        self.action_reconnect()
+
+    def on_unmount(self) -> None:
+        self._quit.set()
+        if self._acq:
+            self._acq.stop()
+
+    def _ui(self, fn, *args) -> None:
+        """Run ``fn`` on the UI thread from a worker thread."""
+        def guarded() -> None:
+            try:
+                fn(*args)
+            except NoMatches:  # widgets already torn down at shutdown
+                if not self._quit.is_set() and self.is_running:
+                    raise
+
+        try:
+            self.call_from_thread(guarded)
+        except RuntimeError:  # app is shutting down
+            pass
+
+    # ------------------------------------------------------------ connection
+    def _set_conn(self, state: str, detail: str = "") -> None:
+        conn = self.query_one("#conn", Static)
+        if state == "connected":
+            conn.update(Text.assemble(("● ", "green"), f"Connected  {self.meter.name}  "
+                                      f"S/N {self.meter.serial}"))
+        elif state == "connecting":
+            conn.update(Text.assemble(("● ", "yellow"), "Connecting…"))
+        else:
+            conn.update(Text.assemble(("● ", "red"), "Disconnected", (f"  {detail}", "dim")))
+            self.query_one("#live", Static).update("— ")
+        self.refresh_bindings()
+
+    def action_reconnect(self) -> None:
+        if self._acquiring:
+            self.notify("Stop the run before reconnecting", severity="warning")
+        elif not self._connecting:
+            self._connect_worker()
+
+    @work(thread=True, group="connect", exclusive=True)
+    def _connect_worker(self) -> None:
+        self._connecting = True
+        self._ui(self._set_conn, "connecting")
+        try:
+            self.meter.disconnect()
+            self.meter.connect()
+            info = self.meter.get_wavelength()
+        except MeterError as e:
+            self._connecting = False
+            self._ui(self._set_conn, "disconnected", str(e))
+            return
+        self._connecting = False
+        self._ui(self._on_connected, info)
+
+    def _on_connected(self, info) -> None:
+        self._set_conn("connected")
+        self._wavelength = info.set_nm
+        self.query_one("#wavelength", Input).value = str(info.set_nm)
+        self.query_one("#wl-range", Static).update(
+            f"meter range {info.min_nm}–{info.max_nm} nm")
+        self.notify(f"Connected to {self.meter.name} (S/N {self.meter.serial})")
+
+    def _connection_lost(self, why: str) -> None:
+        self.meter.mark_lost()
+        self._set_conn("disconnected", why + " — press Reconnect (Ctrl+R)")
+
+    def _monitor_loop(self) -> None:
+        """Idle-time live reading; also notices a meter that stopped producing data."""
+        last_data: float | None = None
+        while not self._quit.wait(POLL_INTERVAL_S):
+            if self._acquiring or self._connecting or not self.meter.connected:
+                last_data = None
+                continue
+            try:
+                samples = self.meter.read()
+            except MeterError as e:
+                last_data = None
+                self._ui(self._connection_lost, str(e))
+                continue
+            now = time.monotonic()
+            last_data = now if last_data is None or samples else last_data
+            if samples:
+                self._ui(self._show_live, samples[-1])
+            elif now - last_data > STALL_TIMEOUT_S:
+                last_data = None
+                self._ui(self._connection_lost, "No data from meter")
+
+    def _show_live(self, w: float) -> None:
+        self.query_one("#live", Static).update(format_power(w))
+
+    # ------------------------------------------------------------ wavelength
+    @work(thread=True, group="wavelength", exclusive=True)
+    def _set_wavelength_worker(self, nm: int) -> None:
+        try:
+            info = self.meter.set_wavelength(nm)
+        except MeterError as e:
+            self._ui(self.notify, f"Could not set wavelength: {e}", "error")
+            return
+        self._ui(self._wavelength_set, nm, info)
+
+    def _wavelength_set(self, requested: int, info) -> None:
+        self._wavelength = info.set_nm
+        self.query_one("#wavelength", Input).value = str(info.set_nm)
+        if info.set_nm != requested:
+            self.notify(f"{requested} nm is outside the sensor range "
+                        f"({info.min_nm}–{info.max_nm}); meter set to {info.set_nm} nm",
+                        severity="warning")
+        else:
+            self.notify(f"Wavelength set to {info.set_nm} nm")
+
+    # ------------------------------------------------------------- settings
+    def _mode(self) -> str:
+        return self.query_one("#modes", TabbedContent).active or "short"
+
+    def _read_settings(self, mode: str):
+        cls = MODES[mode].settings_cls
+        raw = {}
+        for f in fields(cls):
+            w = self.query_one(f"#{_wid(mode, f.name)}")
+            raw[f.name] = w.value
+        return parse_settings(cls, raw)
+
+    def _update_estimate(self, mode: str) -> None:
+        est = self.query_one(f"#{mode}__estimate", Static)
+        try:
+            plan = self._read_settings(mode).to_plan()
+        except ValueError as e:
+            est.update(str(e))
+            est.add_class("bad")
+            return
+        est.remove_class("bad")
+        extra = f"  ·  {len(plan)} levels" if len(plan) > 1 else ""
+        est.update(f"{plan_readings(plan)} readings  ·  {format_hms(plan_duration_s(plan))} "
+                   f"recording time{extra}")
+
+    def on_input_changed(self, ev: Input.Changed) -> None:
+        if ev.input.id and "__" in ev.input.id:
+            self._update_estimate(ev.input.id.split("__")[0])
+
+    def on_checkbox_changed(self, ev: Checkbox.Changed) -> None:
+        if ev.checkbox.id and "__" in ev.checkbox.id:
+            self._update_estimate(ev.checkbox.id.split("__")[0])
+
+    def _reset_defaults(self, mode: str) -> None:
+        d = MODES[mode].settings_cls()
+        for f in fields(d):
+            w = self.query_one(f"#{_wid(mode, f.name)}")
+            v = getattr(d, f.name)
+            if f.metadata["kind"] == "bool":
+                w.value = v
+            else:
+                w.value = f"{v:g}"
+
+    # -------------------------------------------------------------- buttons
+    def on_button_pressed(self, ev: Button.Pressed) -> None:
+        bid = ev.button.id
+        if bid == "reconnect":
+            self.action_reconnect()
+        elif bid == "set-wl":
+            self._apply_wavelength()
+        elif bid == "start":
+            self.action_start()
+        elif bid == "stop":
+            self.action_stop()
+        elif bid == "continue":
+            if self._acq:
+                self._acq.proceed()
+            ev.button.styles.display = "none"
+            self._set_banner("")
+        elif bid == "reset":
+            self._reset_defaults(self._mode())
+
+    def on_input_submitted(self, ev: Input.Submitted) -> None:
+        if ev.input.id == "wavelength":
+            self._apply_wavelength()
+
+    def _apply_wavelength(self) -> None:
+        if not self.meter.connected:
+            self.notify("Meter is not connected", severity="error")
+            return
+        try:
+            nm = int(self.query_one("#wavelength", Input).value)
+            if nm <= 0:
+                raise ValueError
+        except ValueError:
+            self.notify("Enter a wavelength in nm", severity="error")
+            return
+        self._set_wavelength_worker(nm)
+
+    def check_action(self, action: str, parameters) -> bool | None:
+        if action == "sim_unplug":
+            return isinstance(self.meter, SimulatedMeter)
+        if action == "start":
+            return not self._acquiring
+        if action == "stop":
+            return self._acquiring
+        return True
+
+    def action_sim_unplug(self) -> None:
+        if isinstance(self.meter, SimulatedMeter):
+            if self.meter.plugged:
+                self.meter.unplug()
+                self.notify("Simulated meter unplugged")
+            else:
+                self.meter.replug()
+                self.notify("Simulated meter replugged — press Reconnect")
+
+    # ------------------------------------------------------------------ run
+    def _set_banner(self, text: str, prompt: bool = False) -> None:
+        b = self.query_one("#banner", Static)
+        b.update(text)
+        b.set_class(prompt, "prompt")
+
+    def _set_running(self, running: bool) -> None:
+        self._acquiring = running
+        self.query_one("#config").disabled = running
+        self.query_one("#reset").disabled = running
+        self.query_one("#reconnect").disabled = running
+        self.query_one("#start").disabled = running
+        self.query_one("#stop").disabled = not running
+        self.refresh_bindings()
+
+    def action_start(self) -> None:
+        if self._acquiring:
+            return
+        if not self.meter.connected:
+            self.notify("Meter is not connected — press Reconnect (Ctrl+R)", severity="error")
+            return
+        mode = self._mode()
+        try:
+            settings = self._read_settings(mode)
+            plan = settings.to_plan()
+        except ValueError as e:
+            self.notify(str(e), severity="error")
+            return
+        light = self.query_one("#light-source", Input).value.strip() or str(self._wavelength)
+        info = RunInfo(light, self.query_one("#meter-name", Input).value.strip() or "FMII",
+                       self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL",
+                       int(self._wavelength or 0))
+        out_dir = self.query_one("#out-dir", Input).value.strip() or "data"
+        self._run_mode = mode
+        self._readings = []
+        self._acq = Acquisition(
+            self.meter, plan, self.clock,
+            on_live=lambda w: self._ui(self._show_live, w),
+            on_reading=self._on_reading_thread,
+            on_progress=lambda d, t: self._ui(self._progress, d, t),
+            on_prompt=lambda i, n, seg: self._ui(self._prompt, i, n, seg),
+            on_segment_start=lambda i, n, seg: self._ui(self._segment_started, i, n, seg),
+        )
+        self._recorder: CsvRecorder | None = None
+        self._set_running(True)
+        self.query_one("#progress", ProgressBar).update(progress=0)
+        self._set_banner("")
+        self.query_one("#status", Static).update(f"Starting {MODES[mode].title}…")
+        self._draw_plot()
+        self.query_one("#stats", Static).update("")
+        self._run_worker(mode, info, Path(out_dir))
+
+    @work(thread=True, group="acq", exclusive=True)
+    def _run_worker(self, mode: str, info: RunInfo, out_dir: Path) -> None:
+        acq = self._acq
+        assert acq is not None
+        try:
+            self._recorder = CsvRecorder(out_dir, MODES[mode].file_prefix, info,
+                                         self.clock.epoch())
+        except OSError as e:
+            self._ui(self._run_finished, None, None, f"Cannot write to {out_dir}: {e}")
+            return
+        result = acq.run()
+        path = None
+        try:
+            path = self._recorder.close(result.completed)
+        except OSError:
+            pass
+        self._ui(self._run_finished, result, path, None)
+
+    def _on_reading_thread(self, r: Reading) -> None:
+        if self._recorder:
+            self._recorder.add(r)
+        self._ui(self._reading, r)
+
+    def action_stop(self) -> None:
+        if self._acq and self._acquiring:
+            self._acq.stop()
+            self.query_one("#status", Static).update("Stopping…")
+
+    # --- UI-thread callbacks from the run
+    def _segment_started(self, i: int, n: int, seg) -> None:
+        self._set_banner("")
+        self.query_one("#continue", Button).styles.display = "none"
+        label = f"level {seg.label} ({i + 1}/{n})" if n > 1 else "recording"
+        self.query_one("#status", Static).update(f"Running {MODES[self._run_mode].title}: {label}")
+        if isinstance(self.meter, SimulatedMeter):
+            self.meter.set_level(seg.set_point)
+
+    def _prompt(self, i: int, n: int, seg) -> None:
+        self._set_banner(f"Set the laser to {seg.label}  (level {i + 1}/{n}), "
+                         f"then press Continue", prompt=True)
+        self.query_one("#status", Static).update("Waiting for operator…")
+        btn = self.query_one("#continue", Button)
+        btn.styles.display = "block"
+        btn.focus()
+        if isinstance(self.meter, SimulatedMeter):
+            self.meter.set_level(seg.set_point)
+
+    def _progress(self, done: float, total: float) -> None:
+        self.query_one("#progress", ProgressBar).update(progress=100 * done / total if total else 0)
+        st = self.query_one("#status", Static)
+        base = str(st.render()).split("  ·")[0]
+        st.update(f"{base}  ·  {format_hms(done)} / {format_hms(total)}")
+
+    def _reading(self, r: Reading) -> None:
+        self._readings.append(r)
+        self._draw_plot()
+        self._draw_stats()
+
+    def _draw_plot(self) -> None:
+        plot = self.query_one("#plot", PlotextPlot)
+        plt = plot.plt
+        plt.clear_figure()
+        plt.theme("dark")
+        rs = self._readings
+        if self._run_mode == "linearity":
+            st = linearity_stats(rs)
+            plt.title("Linearity")
+            plt.xlabel("Laser level (%)")
+            plt.ylabel("Mean power (mW)")
+            if st:
+                plt.plot([r[0] for r in st["rows"]], [r[1] * 1e3 for r in st["rows"]],
+                         marker="dot")
+        else:
+            plt.title(MODES[self._run_mode].title)
+            plt.xlabel("Time (s)")
+            plt.ylabel("Power (mW)")
+            if rs:
+                plt.plot([r.t_s for r in rs], [r.power_w * 1e3 for r in rs], marker="braille")
+        plot.refresh()
+
+    def _stats_table(self):
+        rs = self._readings
+        if self._run_mode == "linearity":
+            st = linearity_stats(rs)
+            if not st:
+                return ""
+            t = Table(box=None, pad_edge=False, show_header=True)
+            for c in ("Level %", "Mean mW", "SD %", "n"):
+                t.add_column(c, justify="right")
+            for lv, m, sd, n in st["rows"]:
+                t.add_row(f"{lv:g}", f"{m * 1e3:.4f}", f"{100 * sd / m:.2f}" if m else "–", str(n))
+            fit = ""
+            if st["r2"] == st["r2"]:
+                fit = f"\nLinear fit R² = {st['r2']:.5f}\nMax deviation = {st['max_dev_pct']:.2f} % of max"
+            return Text.assemble("Per-level summary\n", ""), t, Text(fit)
+        st = stability_stats(rs)
+        if not st:
+            return ""
+        t = Table(box=None, pad_edge=False, show_header=False)
+        t.add_column(); t.add_column(justify="right")
+        t.add_row("Readings", str(st["n"]))
+        t.add_row("Mean", format_power(st["mean_w"]))
+        t.add_row("Std dev", f"{st['sd_w'] * 1e3:.4f} mW ({st['cv_pct']:.3f} %)")
+        t.add_row("Min", format_power(st["min_w"]))
+        t.add_row("Max", format_power(st["max_w"]))
+        t.add_row("Range", f"{st['range_pct']:.3f} % of mean")
+        if st["drift_pct_per_h"] == st["drift_pct_per_h"]:
+            t.add_row("Drift", f"{st['drift_pct_per_h']:+.3f} %/h")
+        return (t,)
+
+    def _draw_stats(self) -> None:
+        from rich.console import Group
+        content = self._stats_table()
+        self.query_one("#stats", Static).update(Group(*content) if content else "")
+
+    def _run_finished(self, result, path, error: str | None) -> None:
+        self._set_running(False)
+        self._set_banner("")
+        self.query_one("#continue", Button).styles.display = "none"
+        st = self.query_one("#status", Static)
+        bar = self.query_one("#progress", ProgressBar)
+        if error:
+            st.update(error)
+            self.notify(error, severity="error")
+        else:
+            n = len(result.readings)
+            where = f" Saved {path}" if path else " (could not save file!)"
+            if result.completed:
+                bar.update(progress=100)
+                st.update(f"Finished: {n} readings.{where}")
+                self.notify(f"Run complete.{where}")
+            elif result.error:
+                st.update(f"Meter error: {result.error}. {n} readings kept.{where}")
+                self.notify(f"Meter error: {result.error}. Partial data saved.",
+                            severity="error", timeout=15)
+                self._connection_lost(result.error)
+            else:
+                st.update(f"Stopped: {n} readings.{where}")
+                self.notify(f"Run stopped.{where}", severity="warning")
+            if result.overruns:
+                self.notify(f"Meter queue overran {result.overruns}× — some samples may be "
+                            f"missing", severity="warning", timeout=15)
+        if RESET_AFTER_RUN:
+            self._reset_defaults(self._run_mode)
+        self._acq = None

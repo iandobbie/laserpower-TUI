@@ -1,0 +1,19 @@
+[project]
+name = "laserpower"
+version = "0.1.0"
+description = "Textual TUI for laser power stability / linearity measurements with a Coherent FieldMaxII meter"
+requires-python = ">=3.10"
+dependencies = ["textual>=3.0", "textual-plotext>=1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio"]
+
+[project.scripts]
+laserpower = "laserpower.__main__:main"
+
+[tool.setuptools]
+packages = ["laserpower"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
