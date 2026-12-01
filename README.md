@@ -13,6 +13,8 @@ Windows (hardware): install the vendor wrapper, then this package:
 Anywhere (no hardware, e.g. Mac): `laserpower --simulate [--sim-speed 20]`
 (`--sim-speed` compresses time so a 30 min run takes ~90 s; `Ctrl+U` simulates unplug/replug).
 
+Zero the meter (background light offset) with the **Zero meter** button next to the wavelength; block the laser first. It is disabled during runs.
+
 Keys: `Ctrl+R` reconnect, `Ctrl+S` start, `Esc` stop, `Ctrl+Q` quit.
 
 ## Modes (defaults editable per run, restored after each run)

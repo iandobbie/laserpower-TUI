@@ -85,3 +85,17 @@ async def test_bad_settings_blocked(tmp_path):
         await pilot.click("#start")
         await pilot.pause(0.3)
         assert not app._acquiring
+
+
+async def test_zero_removes_background(tmp_path):
+    app, m = make_app(tmp_path, speed=1)
+    async with app.run_test(size=(140, 60)) as pilot:
+        await wait_for(lambda: m.connected)
+        m.set_level(0.0)
+        await pilot.pause(0.5)
+        m.drain(); await asyncio.sleep(0.5)
+        assert max(m.read()) > 1e-5  # background visible
+        await pilot.click("#zero")
+        await wait_for(lambda: not app._zeroing and not app.query_one("#zero").disabled)
+        await asyncio.sleep(0.5)
+        assert abs(sum(m.read())) / 5 < 1e-5

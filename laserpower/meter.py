@@ -75,6 +75,10 @@ class PowerMeter(ABC):
         """Discard everything queued so far."""
 
     @abstractmethod
+    def zero(self) -> None:
+        """Run the meter's zeroing routine (blocks until done). Laser light must be blocked."""
+
+    @abstractmethod
     def get_wavelength(self) -> WavelengthInfo: ...
 
     @abstractmethod
@@ -153,6 +157,16 @@ class FieldMaxMeter(PowerMeter):
                 self._connected = False
                 raise MeterError(f"Drain failed: {e}") from e
 
+    def zero(self) -> None:
+        with self._lock:
+            fm = self._require()
+            try:
+                fm.zeroing()
+                time.sleep(0.2)  # let fresh samples arrive
+                fm.get_latest_power()  # drop anything measured before/while zeroing
+            except Exception as e:
+                raise MeterError(f"Zeroing failed: {e}") from e
+
     def get_wavelength(self) -> WavelengthInfo:
         with self._lock:
             return _parse_wavelength(self._require().send_reply("WOO"))
@@ -180,6 +194,8 @@ class SimulatedMeter(PowerMeter):
         self._rng = random.Random(seed)
         self._connect_delay = connect_delay_s
         self._level = 1.0
+        self._background = 2e-5  # stray light the meter sees until zeroed
+        self._offset = 0.0
         self._wl = 488
         self.plugged = True
         self._t_ref = 0.0
@@ -218,7 +234,8 @@ class SimulatedMeter(PowerMeter):
         lvl = self._level
         ideal = self._base * (lvl - 0.04 * lvl * lvl) / 0.96  # slight saturation at high level
         slow = 1 + 0.002 * math.sin(t / 37.0) + 0.01 * (t / 3600.0)  # wobble + 1 %/h drift
-        return max(0.0, ideal * slow * (1 + self._rng.gauss(0, 0.003)))
+        laser = ideal * slow * (1 + self._rng.gauss(0, 0.003))
+        return laser + self._background - self._offset
 
     def read(self) -> list[float]:
         with self._lock:
@@ -236,6 +253,15 @@ class SimulatedMeter(PowerMeter):
             if not (self.plugged and self._connected):
                 self._connected = False
                 raise MeterError("Meter not connected")
+            self._consumed = self._produced()
+
+    def zero(self) -> None:
+        with self._lock:
+            if not (self.plugged and self._connected):
+                self._connected = False
+                raise MeterError("Meter not connected")
+            time.sleep(0.5)
+            self._offset = self._background
             self._consumed = self._produced()
 
     def get_wavelength(self) -> WavelengthInfo:

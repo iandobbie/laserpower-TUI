@@ -101,6 +101,7 @@ class LaserPowerApp(App):
         self.output_dir = str(output_dir)
         self._quit = threading.Event()
         self._connecting = False
+        self._zeroing = False
         self._acquiring = False
         self._acq: Acquisition | None = None
         self._readings: list[Reading] = []
@@ -120,6 +121,7 @@ class LaserPowerApp(App):
                     yield Label("Detection wavelength (nm)", id="wl-label")
                     yield Input("", id="wavelength", type="integer")
                     yield Button("Set", id="set-wl")
+                    yield Button("Zero meter", id="zero", variant="primary")
                     yield Static("", id="wl-range")
                 with TabbedContent(id="modes"):
                     for key, spec in MODES.items():
@@ -244,7 +246,8 @@ class LaserPowerApp(App):
         """Idle-time live reading; also notices a meter that stopped producing data."""
         last_data: float | None = None
         while not self._quit.wait(POLL_INTERVAL_S):
-            if self._acquiring or self._connecting or not self.meter.connected:
+            if (self._acquiring or self._connecting or self._zeroing
+                    or not self.meter.connected):
                 last_data = None
                 continue
             try:
@@ -332,6 +335,8 @@ class LaserPowerApp(App):
         bid = ev.button.id
         if bid == "reconnect":
             self.action_reconnect()
+        elif bid == "zero":
+            self._zero_meter()
         elif bid == "set-wl":
             self._apply_wavelength()
         elif bid == "start":
@@ -349,6 +354,39 @@ class LaserPowerApp(App):
     def on_input_submitted(self, ev: Input.Submitted) -> None:
         if ev.input.id == "wavelength":
             self._apply_wavelength()
+
+    def _zero_meter(self) -> None:
+        if not self.meter.connected or self._acquiring or self._zeroing:
+            self.notify("Meter must be connected and idle to zero", severity="error")
+            return
+        self.query_one("#zero", Button).disabled = True
+        self.query_one("#status", Static).update(
+            "Zeroing meter… keep the laser blocked / off")
+        self._zero_worker()
+
+    @work(thread=True, group="zero", exclusive=True)
+    def _zero_worker(self) -> None:
+        self._zeroing = True
+        try:
+            self.meter.zero()
+            err = None
+        except MeterError as e:
+            err = str(e)
+        finally:
+            self._zeroing = False
+        self._ui(self._zero_done, err)
+
+    def _zero_done(self, err: str | None) -> None:
+        self.query_one("#zero", Button).disabled = self._acquiring
+        st = self.query_one("#status", Static)
+        if err:
+            st.update(f"Zeroing failed: {err}")
+            self.notify(err, severity="error")
+            if not self.meter.connected:
+                self._connection_lost(err)
+        else:
+            st.update("Meter zeroed")
+            self.notify("Meter zeroed")
 
     def _apply_wavelength(self) -> None:
         if not self.meter.connected:
@@ -392,6 +430,7 @@ class LaserPowerApp(App):
         self.query_one("#config").disabled = running
         self.query_one("#reset").disabled = running
         self.query_one("#reconnect").disabled = running
+        self.query_one("#zero").disabled = running
         self.query_one("#start").disabled = running
         self.query_one("#stop").disabled = not running
         self.refresh_bindings()
