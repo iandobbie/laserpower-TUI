@@ -574,12 +574,13 @@ class LaserPowerApp(App):
         t.add_column(); t.add_column(justify="right")
         t.add_row("Readings", str(st["n"]))
         t.add_row("Mean", format_power(st["mean_w"]))
-        t.add_row("Std dev", f"{st['sd_w'] * 1e3:.4f} mW ({st['cv_pct']:.3f} %)")
+        t.add_row("Std dev", f"{format_power(st['sd_w'])} ({st['cv_pct']:.3f} %)")
         t.add_row("Min", format_power(st["min_w"]))
         t.add_row("Max", format_power(st["max_w"]))
-        t.add_row("Range", f"{st['range_pct']:.3f} % of mean")
+        t.add_row("Max − min", f"{format_power(st['max_w'] - st['min_w'])} "
+                            f"({st['range_pct']:.2f} % of mean)")
         if st["drift_pct_per_h"] == st["drift_pct_per_h"]:
-            t.add_row("Drift", f"{st['drift_pct_per_h']:+.3f} %/h")
+            t.add_row("Trend (fit)", f"{st['drift_pct_per_h']:+.2f} %/h")
         return (t,)
 
     def _draw_stats(self) -> None:
