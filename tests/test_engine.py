@@ -140,18 +140,18 @@ def test_linearity_custom_levels():
 def test_csv_roundtrip(tmp_path):
     _, _, acq = make(StabilitySettings(duration_s=5).to_plan())
     res = acq.run()
-    rec = CsvRecorder(tmp_path, "shortterm", RunInfo("488", "FMII", "OBJECTIVE_FOCAL", 488),
+    rec = CsvRecorder(tmp_path, "shortterm", RunInfo("488", "FMII", "OBJECTIVE_FOCAL", 488, "LAB-PC 1", "ND filter 2, sample A"),
                       res.readings[0].epoch)
     assert rec.path.name.endswith("INPROGRESS.csv")
     for r in res.readings:
         rec.add(r)
     p = rec.close(True)
-    assert p.name.startswith("shortterm-488nm-") and "partial" not in p.name
+    assert p.name.startswith("shortterm-LAB-PC_1-488nm-") and "partial" not in p.name
     rows = list(csv.reader(open(p)))
-    assert rows[0] == ["#light_sources"] and rows[8][0] == "acquisition_datetime"
-    assert len(rows) == 9 + 5
-    assert float(rows[9][5]) == pytest.approx(res.readings[0].power_w * 1000, rel=1e-4)
-    assert rows[9][3] == "OBJECTIVE_FOCAL" and rows[9][4] == "1"
+    assert rows[:4] == [["#computer_name"], ["LAB-PC 1"], ["#notes"], ["ND filter 2, sample A"]] and rows[12][0] == "acquisition_datetime"
+    assert len(rows) == 13 + 5
+    assert float(rows[13][5]) == pytest.approx(res.readings[0].power_w * 1000, rel=1e-4)
+    assert rows[13][3] == "OBJECTIVE_FOCAL" and rows[13][4] == "1"
 
 
 def test_stats():

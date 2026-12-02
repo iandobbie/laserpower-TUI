@@ -47,12 +47,14 @@ async def test_short_run_writes_csv(tmp_path):
         await wait_for(lambda: m.connected)
         await pilot.pause(0.3)
         app.query_one("#short__duration_s").value = "20"
+        app.query_one("#note").value = "hello note"
         await pilot.pause()
         await pilot.click("#start")
         await wait_for(lambda: not app._acquiring and app._readings, timeout=30)
         assert len(app._readings) == 20
-        files = list(tmp_path.glob("shortterm-488nm-*.csv"))
+        files = list(tmp_path.glob("shortterm-*-488nm-*.csv"))
         assert len(files) == 1 and "INPROGRESS" not in files[0].name
+        assert "hello note" in files[0].read_text().splitlines()[3]
         assert app.query_one("#short__duration_s").value == "300"  # reset after run
 
 

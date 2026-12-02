@@ -23,7 +23,7 @@ from .acquisition import (POLL_INTERVAL_S, STALL_TIMEOUT_S, Acquisition, Reading
 from .clock import Clock
 from .meter import MeterError, PowerMeter, SimulatedMeter
 from .settings import MODES, parse_settings, plan_duration_s, plan_readings
-from .storage import CsvRecorder, RunInfo
+from .storage import CsvRecorder, RunInfo, computer_name
 
 # Edited settings apply to a single run; afterwards the fields go back to the defaults.
 RESET_AFTER_RUN = True
@@ -60,7 +60,8 @@ class LaserPowerApp(App):
     Button { height: 1; min-width: 10; border: none; }
     #conn { width: 1fr; }
     #live { width: 28; text-style: bold; color: $accent; content-align: right middle; }
-    #wl-label { width: 28; }
+    #wl-label, #note-label { width: 28; }
+    #note { width: 1fr; }
     #live { height: 1; }
     #conn { height: 1; }
     #wavelength { width: 12; }
@@ -123,6 +124,9 @@ class LaserPowerApp(App):
                     yield Button("Set", id="set-wl")
                     yield Button("Zero meter", id="zero", variant="primary")
                     yield Static("", id="wl-range")
+                with Horizontal(classes="row"):
+                    yield Label("Note (saved in file header)", id="note-label")
+                    yield Input("", id="note", placeholder="e.g. sample, objective, who is measuring")
                 with TabbedContent(id="modes"):
                     for key, spec in MODES.items():
                         with TabPane(spec.title, id=key):
@@ -170,7 +174,8 @@ class LaserPowerApp(App):
 
     # ----------------------------------------------------------------- start
     def on_mount(self) -> None:
-        self.sub_title = "simulated meter" if isinstance(self.meter, SimulatedMeter) else ""
+        self.sub_title = computer_name() + (
+            " · simulated meter" if isinstance(self.meter, SimulatedMeter) else "")
         self.run_worker(self._monitor_loop, thread=True, group="monitor", exclusive=True)
         for key in MODES:
             self._update_estimate(key)
@@ -451,7 +456,8 @@ class LaserPowerApp(App):
         light = self.query_one("#light-source", Input).value.strip() or str(self._wavelength)
         info = RunInfo(light, self.query_one("#meter-name", Input).value.strip() or "FMII",
                        self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL",
-                       int(self._wavelength or 0))
+                       int(self._wavelength or 0), computer_name(),
+                       self.query_one("#note", Input).value.strip())
         out_dir = self.query_one("#out-dir", Input).value.strip() or "data"
         self._run_mode = mode
         self._readings = []

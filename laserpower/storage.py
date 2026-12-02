@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import csv
+import re
+import socket
 import datetime as dt
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +21,16 @@ class RunInfo:
     power_meter: str
     location: str
     wavelength_nm: int
+    computer_name: str = ""
+    note: str = ""
+
+
+def computer_name() -> str:
+    return socket.gethostname().split(".")[0] or "unknown"
+
+
+def _safe(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_") or "unknown"
 
 
 def _ts(epoch: float) -> str:
@@ -36,13 +48,15 @@ class CsvRecorder:
         out_dir = Path(out_dir)
         out_dir.mkdir(parents=True, exist_ok=True)
         stamp = dt.datetime.fromtimestamp(start_epoch).strftime("%Y%m%d-%H%M%S")
-        self._base = f"{prefix}-{info.wavelength_nm}nm-{stamp}"
+        self._base = f"{prefix}-{_safe(info.computer_name)}-{info.wavelength_nm}nm-{stamp}"
         self._dir = out_dir
         self._tmp = out_dir / f"{self._base}-INPROGRESS.csv"
         self._info = info
         self._fh = open(self._tmp, "w", newline="")
         self._w = csv.writer(self._fh)
         w = self._w
+        w.writerow(["#computer_name"]); w.writerow([info.computer_name])
+        w.writerow(["#notes"]); w.writerow([info.note])
         w.writerow(["#light_sources"]); w.writerow([info.light_source])
         w.writerow(["#power_meters"]); w.writerow([info.power_meter])
         w.writerow(["#acquisition_datetime"]); w.writerow([_ts(start_epoch)])

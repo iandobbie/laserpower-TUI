@@ -27,7 +27,7 @@ Keys: `Ctrl+R` reconnect, `Ctrl+S` start, `Esc` stop, `Ctrl+Q` quit.
 
 ## Output
 
-One CSV per run in `data/`, same layout as the dev notebook (`power_mw`, `power_set_point` as a
+One CSV per run in `data/` named `<mode>-<computer>-<wavelength>nm-<timestamp>.csv`. The header starts with `#computer_name` and `#notes` (the Note field), then the same layout as the dev notebook (`power_mw`, `power_set_point` as a
 0–1 fraction, `integration_time_seconds`). Rows are written as they arrive; aborted or failed runs
 are kept as `*-partial.csv`.
 
