@@ -11,9 +11,12 @@ on more systems.
 - Inital test of thorlabs meter support. Claude implemented this but I
   haven't test it at all.
 
-- Documantation. How to setup for FieldmaxII and thorlabs meters. How
-  to run different sampling modes, what they sample exactly and
-  suggested data collection schedule. 
+- Documantation. How to setup for FieldmaxII and thorlabs meters. For
+  setup exactly what do we need. Do we need to install python packages
+  or other items or just have the dll's avalibale? How to run
+  different sampling modes, what they sample exactly and suggested
+  data collection schedule.
+  
 
 - Expolore the posibility of using python interfaces to automatically
   change laser power, or the lasers in use. This would allow much more
