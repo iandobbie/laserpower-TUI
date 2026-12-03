@@ -60,6 +60,9 @@ class PowerMeter(ABC):
         """Flag the link as down without touching the driver (safe from any thread)."""
         self._connected = False
 
+    def describe(self) -> str:
+        return f"{self.name}  S/N {self.serial}"
+
     @abstractmethod
     def connect(self) -> None: ...
 

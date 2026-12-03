@@ -5,13 +5,19 @@ from .meter import FieldMaxMeter, SimulatedMeter
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(prog="laserpower", description=__doc__)
+    p = argparse.ArgumentParser(prog="laserpower", description="Laser power measurement TUI")
+    p.add_argument("--meter", choices=["fieldmax", "thorlabs"], default="fieldmax",
+                   help="power meter type (default: fieldmax = Coherent FieldMaxII; "
+                        "thorlabs = PM100D2 + S170C via TLPMX)")
     p.add_argument("--simulate", action="store_true",
                    help="use a simulated meter (no hardware / non-Windows)")
     p.add_argument("--sim-speed", type=float, default=1.0,
                    help="with --simulate: run experiments this many times faster than real time")
-    p.add_argument("--dll", help="path to FieldMax2Lib.dll (default: vendor install path "
-                                 "or $FIELDMAX2LIB_DLL)")
+    p.add_argument("--dll", help="path to the meter's DLL (FieldMax2Lib.dll, or TLPMX_64.dll for "
+                                 "--meter thorlabs); defaults to the vendor install paths, or "
+                                 "$FIELDMAX2LIB_DLL / $TLPMX_DLL")
+    p.add_argument("--resource", help="thorlabs only: VISA resource name if several meters are "
+                                      "attached (default: first one found)")
     p.add_argument("--output-dir", default="data", help="where CSV files are written")
     a = p.parse_args()
 
@@ -22,7 +28,11 @@ def main() -> None:
         meter = SimulatedMeter(clock)
     else:
         clock = Clock()
-        meter = FieldMaxMeter(a.dll)
+        if a.meter == "thorlabs":
+            from .thorlabs import ThorlabsMeter
+            meter = ThorlabsMeter(a.dll, a.resource)
+        else:
+            meter = FieldMaxMeter(a.dll)
     LaserPowerApp(meter, clock, a.output_dir).run()
 
 

@@ -205,8 +205,7 @@ class LaserPowerApp(App):
     def _set_conn(self, state: str, detail: str = "") -> None:
         conn = self.query_one("#conn", Static)
         if state == "connected":
-            conn.update(Text.assemble(("● ", "green"), f"Connected  {self.meter.name}  "
-                                      f"S/N {self.meter.serial}"))
+            conn.update(Text.assemble(("● ", "green"), f"Connected  {self.meter.describe()}"))
         elif state == "connecting":
             conn.update(Text.assemble(("● ", "yellow"), "Connecting…"))
         else:
@@ -241,7 +240,7 @@ class LaserPowerApp(App):
         self.query_one("#wavelength", Input).value = str(info.set_nm)
         self.query_one("#wl-range", Static).update(
             f"meter range {info.min_nm}–{info.max_nm} nm")
-        self.notify(f"Connected to {self.meter.name} (S/N {self.meter.serial})")
+        self.notify(f"Connected to {self.meter.describe()}")
 
     def _connection_lost(self, why: str) -> None:
         self.meter.mark_lost()
@@ -454,7 +453,7 @@ class LaserPowerApp(App):
             self.notify(str(e), severity="error")
             return
         light = self.query_one("#light-source", Input).value.strip() or str(self._wavelength)
-        info = RunInfo(light, self.query_one("#meter-name", Input).value.strip() or "FMII",
+        info = RunInfo(light, self.query_one("#meter-name", Input).value.strip() or self.meter.name.split(" ")[0],
                        self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL",
                        int(self._wavelength or 0), computer_name(),
                        self.query_one("#note", Input).value.strip())

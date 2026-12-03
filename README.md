@@ -10,6 +10,15 @@ Windows (hardware): install the vendor wrapper, then this package:
     pip install -e .
     laserpower [--dll PATH_TO_FieldMax2Lib.dll] [--output-dir data]
 
+Thorlabs PM100D2 + S170C: install the Thorlabs Optical Power Monitor software (provides
+`TLPMX_64.dll` and the VISA drivers), then
+
+    laserpower --meter thorlabs [--dll PATH_TO_TLPMX_64.dll] [--resource USB0::...::INSTR]
+
+The meter runs at 10 Hz (averaging 100 on the 1 kHz stream) with auto-range on, W units, and is
+read through its measurement queue in the same way as the FieldMaxII. Zeroing needs the sensor
+fully covered. The detection wavelength range shown comes from the sensor head (S170C: 350-1100 nm).
+
 Anywhere (no hardware, e.g. Mac): `laserpower --simulate [--sim-speed 20]`
 (`--sim-speed` compresses time so a 30 min run takes ~90 s; `Ctrl+U` simulates unplug/replug).
 
