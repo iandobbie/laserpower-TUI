@@ -261,6 +261,8 @@ class ThorlabsMeter(PowerMeter):
             delay = nxt - time.monotonic()
             if delay < -period:  # fell behind by more than a slot: resynchronise
                 self.missed_slots += 1
+                log.warning("reader fell behind the 10 Hz schedule by >0.1 s (%d so far); "
+                            "readings are being delayed", self.missed_slots)
                 nxt = time.monotonic()
             elif delay > 0:
                 stop.wait(delay)
