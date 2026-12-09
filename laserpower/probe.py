@@ -17,6 +17,84 @@ import time
 from .thorlabs import DEFAULT_DLL_PATH
 
 
+def _visa_lib():
+    for name in ("visa64.dll", "visa32.dll", "libvisa.so", "libvisa.dylib"):
+        try:
+            return getattr(c, "WinDLL", c.CDLL)(name)
+        except OSError:
+            continue
+    return None
+
+
+def raw_visa() -> None:
+    """Ask VISA itself (not the Thorlabs DLL) what USB instruments it sees and try to open each."""
+    print("[7] raw VISA enumeration (bypasses the Thorlabs DLL)")
+    v = _visa_lib()
+    if v is None:
+        print("    visa64.dll not found (no VISA runtime installed system-wide?)")
+        return
+    u32, i32 = c.c_uint32, c.c_int32
+    rm = u32(0)
+    st = v.viOpenDefaultRM(c.byref(rm))
+    print(f"    viOpenDefaultRM status=0x{st & 0xFFFFFFFF:08X}")
+    if st < 0:
+        return
+    fl, cnt, desc = u32(0), u32(0), c.create_string_buffer(256)
+    st = v.viFindRsrc(rm, b"USB?*INSTR", c.byref(fl), c.byref(cnt), desc)
+    print(f"    viFindRsrc('USB?*INSTR') status=0x{st & 0xFFFFFFFF:08X} count={cnt.value}")
+    names = []
+    if st >= 0:
+        names.append(desc.value.decode())
+        for _ in range(cnt.value - 1):
+            v.viFindNext(fl, desc)
+            names.append(desc.value.decode())
+    for n in names:
+        print(f"    found: {n}")
+    for n in names:
+        vi = u32(0)
+        st = v.viOpen(rm, n.encode(), 0, 3000, c.byref(vi))
+        print(f"    viOpen({n}) status=0x{st & 0xFFFFFFFF:08X}")
+        if st < 0:
+            continue
+        for cmd in (b"*IDN?", b"SYST:SENS:IDN?"):
+            ret = u32(0)
+            v.viWrite(vi, cmd, len(cmd), c.byref(ret))
+            buf = c.create_string_buffer(512)
+            st = v.viRead(vi, buf, 512, c.byref(ret))
+            print(f"      {cmd.decode():<16} -> {buf.raw[:ret.value].decode(errors='replace').strip()!r}"
+                  f" (status 0x{st & 0xFFFFFFFF:08X})")
+        v.viClose(vi)
+    v.viClose(rm)
+    if names:
+        print("    -> If a name above opened and answered *IDN?, pass exactly that name as "
+              "--resource.")
+
+
+def legacy_driver(tlpmx_path: str) -> None:
+    """Older Thorlabs driver (TLPM_64.dll) in the same folder, which supports PM100A/D/USB."""
+    legacy = os.path.join(os.path.dirname(tlpmx_path), "TLPM_64.dll")
+    print(f"[8] legacy driver {legacy}")
+    if not os.path.exists(legacy):
+        print("    not present")
+        return
+    try:
+        lib = c.cdll.LoadLibrary(legacy)
+        u32 = c.c_uint32
+        cnt = u32(0)
+        st = lib.TLPM_findRsrc(0, c.byref(cnt))
+        print(f"    TLPM_findRsrc status={st} count={cnt.value}")
+        for i in range(cnt.value):
+            b = c.create_string_buffer(256)
+            lib.TLPM_getRsrcName(0, i, b)
+            h = u32(0)
+            st = lib.TLPM_init(b.value, 1, 0, c.byref(h))
+            print(f"    [{i}] {b.value.decode()} init status={st}")
+            if st >= 0:
+                lib.TLPM_close(h)
+    except Exception as e:  # diagnostics only
+        print(f"    failed: {e}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--dll")
@@ -71,8 +149,10 @@ def main() -> None:
         if st >= 0:
             break
     else:
-        print("    -> could not open. If IDQuery=1 fails but 0 works the driver doesn't recognise "
-              "this model.")
+        print("    -> TLPMX could not open the name it listed. Continuing with lower-level checks.")
+        print("       (A blank serial number in the name, '::::', is suspicious: see step [7].)")
+        raw_visa()
+        legacy_driver(path)
         return
 
     def q(cmd, expect_reply=True):
@@ -123,6 +203,7 @@ def main() -> None:
     q("ABOR", False)
 
     lib.TLPMX_close(h)
+    raw_visa()
     print("done. Errors like -113 'Undefined header' mean the meter doesn't know that command.")
 
 
