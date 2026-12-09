@@ -17,21 +17,33 @@ import time
 from .thorlabs import DEFAULT_DLL_PATH
 
 
-def _visa_lib():
-    for name in ("visa64.dll", "visa32.dll", "libvisa.so", "libvisa.dylib"):
+def _visa_lib(dll_dir: str | None):
+    import glob
+    cands = ["visa64.dll", "visa32.dll", "libvisa.so", "libvisa.dylib"]
+    if dll_dir:
+        cands += sorted(glob.glob(os.path.join(dll_dir, "*visa*.dll")))
+        cands += sorted(glob.glob(os.path.join(dll_dir, "..", "*", "*visa*.dll")))
+    tried = []
+    for name in cands:
         try:
-            return getattr(c, "WinDLL", c.CDLL)(name)
-        except OSError:
-            continue
+            lib = getattr(c, "WinDLL", c.CDLL)(name)
+            lib.viOpenDefaultRM  # must be a VISA implementation
+            print(f"    using {name}")
+            return lib
+        except (OSError, AttributeError) as e:
+            tried.append(name)
+    print(f"    no usable VISA library among: {tried}")
     return None
 
 
-def raw_visa() -> None:
+def raw_visa(dll_dir: str | None = None) -> None:
     """Ask VISA itself (not the Thorlabs DLL) what USB instruments it sees and try to open each."""
     print("[7] raw VISA enumeration (bypasses the Thorlabs DLL)")
-    v = _visa_lib()
+    if dll_dir and os.path.isdir(dll_dir):
+        files = sorted(f for f in os.listdir(dll_dir) if f.lower().endswith((".dll", ".exe")))
+        print(f"    files in {dll_dir}: {files}")
+    v = _visa_lib(dll_dir)
     if v is None:
-        print("    visa64.dll not found (no VISA runtime installed system-wide?)")
         return
     u32, i32 = c.c_uint32, c.c_int32
     rm = u32(0)
@@ -151,7 +163,7 @@ def main() -> None:
     else:
         print("    -> TLPMX could not open the name it listed. Continuing with lower-level checks.")
         print("       (A blank serial number in the name, '::::', is suspicious: see step [7].)")
-        raw_visa()
+        raw_visa(os.path.dirname(path))
         legacy_driver(path)
         return
 
@@ -203,7 +215,7 @@ def main() -> None:
     q("ABOR", False)
 
     lib.TLPMX_close(h)
-    raw_visa()
+    raw_visa(os.path.dirname(path))
     print("done. Errors like -113 'Undefined header' mean the meter doesn't know that command.")
 
 
