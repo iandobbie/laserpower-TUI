@@ -10,12 +10,12 @@ Windows (hardware): install the vendor wrapper, then this package:
     pip install -e .
     laserpower [--dll PATH_TO_FieldMax2Lib.dll] [--output-dir data]
 
-Thorlabs PM100D2 + S170C: install the Thorlabs Optical Power Monitor software (provides
+Thorlabs PM100-series consoles (PM100D2, PM100A, ...) with photodiode heads (S170C, S121C, ...): install the Thorlabs Optical Power Monitor software (provides
 `TLPMX_64.dll` and the VISA drivers), then
 
     laserpower --meter thorlabs [--dll PATH_TO_TLPMX_64.dll] [--resource USB0::...::INSTR]
 
-The meter runs at 10 Hz (averaging 100 on the 1 kHz stream) with auto-range on, W units, and is
+Newer consoles (PM100D2/D3) run at 10 Hz from the meter queue; the PM100A/PM100D/PM100USB have no queue, so a background thread polls `MEAS:POW?` at 10 Hz (averaging count auto-tuned at connect). Auto-range is on, W units, and is
 read through its measurement queue in the same way as the FieldMaxII. Zeroing needs the sensor
 fully covered. The detection wavelength range shown comes from the sensor head (S170C: 350-1100 nm).
 

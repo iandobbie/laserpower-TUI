@@ -2,6 +2,8 @@
 
 import re
 
+from laserpower.meter import MeterError
+
 
 class FakePM100D2:
     CAP = 10
@@ -41,10 +43,9 @@ class FakePM100D2:
         self._reply = ""
         if u == "*IDN?":
             self._reply = "Thorlabs,PM100D2,P0000001,1.0.0"
-        elif u == "SYST:SENS1:CONN?":
-            self._reply = "1" if self.sensor_connected else "0"
-        elif u == "SYST:SENS1:IDN?":
-            self._reply = '"S170C","12345678","1-JAN-2025",1,3,33'
+        elif u == "SYST:SENS:IDN?":
+            self._reply = ('"S170C","12345678","1-JAN-2025",1,3,33' if self.sensor_connected
+                           else '"No sensor","","",0,0,0')
         elif u.startswith("SENS:AVER "):
             self.avg = int(u.split()[1])
         elif u == "ABOR":
@@ -78,11 +79,39 @@ class FakePM100D2:
             self._reply = self.errors.pop(0) if self.errors else '0,"No error"'
         else:
             self.errors.append('-113,"Undefined header"')
+            if u.endswith("?"):
+                self._reply = None  # real meter just never answers -> read times out
 
     def read(self) -> str:
         if not self.alive:
             raise OSError("device gone")
+        if self._reply is None:
+            raise MeterError("Timeout expired before operation completed.")
         return self._reply
 
     def close(self) -> None:
         self.closed = True
+
+
+class FakePM100A(FakePM100D2):
+    """Older console: no FETC:ARR queue, no zero-state query; polled via MEAS:POW?."""
+
+    def write(self, cmd: str) -> None:
+        u = cmd.strip().upper()
+        if u == "*IDN?":
+            self.log.append(cmd)
+            self._reply = "Thorlabs,PM100A,P1000558,2.2.0"
+        elif u.startswith("SENS:AVER:COUN "):
+            self.log.append(cmd)
+            self.avg = int(u.split()[1])
+            self._reply = ""
+        elif u == "MEAS:POW?":
+            self.log.append(cmd)
+            self._reply = f"{self.base + self.background - self.offset:.8E}"
+        elif u.startswith(("ABOR", "INIT:CONT", "FETC", "SENS:AVER ", "SYST:SENS1")) or \
+                u == "SENS:CORR:COLL:ZERO:STAT?":
+            self.log.append(cmd)
+            self.errors.append('-113,"Undefined header"')
+            self._reply = None if u.endswith("?") else ""
+        else:
+            super().write(cmd)

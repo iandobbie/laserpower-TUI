@@ -6,7 +6,7 @@ from laserpower.meter import MeterError
 from laserpower.settings import StabilitySettings
 from laserpower.thorlabs import ThorlabsMeter
 
-from fake_scpi import FakePM100D2
+from fake_scpi import FakePM100A, FakePM100D2
 
 
 def make(**kw):
@@ -18,7 +18,7 @@ def make(**kw):
 def test_connect_identifies_and_configures():
     _, fake, m = make()
     m.connect()
-    assert m.connected and m.name == "PM100D2" and m.sensor == "S170C"
+    assert m.connected and not m.polled and m.name == "PM100D2" and m.sensor == "S170C"
     assert "S170C" in m.describe() and "P0000001" in m.describe()
     assert fake.avg == 100 and fake.streaming
     assert "SENS:POW:UNIT W" in fake.log and fake.errors == []
@@ -103,3 +103,77 @@ def test_log_file_is_written_and_dated(tmp_path):
     assert re.search(r"^\d{4}-\d{2}-\d{2} \d\d:\d\d:\d\d\.\d{3} ERROR   laserpower.test: something bad$",
                      text, re.M)
     assert "laserpower started" in text
+
+
+# ---- PM100A (polled mode) -------------------------------------------------------
+import time
+
+import laserpower.thorlabs as tl
+
+
+def make_a(**kw):
+    clock = VirtualClock()
+    fake = FakePM100A(clock, **kw)
+    return fake, ThorlabsMeter(transport_factory=lambda: fake)
+
+
+def test_pm100a_connects_without_queue_commands():
+    fake, m = make_a()
+    m.connect()
+    try:
+        assert m.connected and m.polled and m.name == "PM100A" and m.sensor == "S170C"
+        assert not any(c.startswith(("FETC", "INIT", "ABOR")) for c in fake.log)
+        assert "SENS:AVER:COUN" in " ".join(fake.log)
+    finally:
+        m.disconnect()
+
+
+def test_pm100a_polls_at_10hz_and_drains():
+    _, m = make_a()
+    m.connect()
+    try:
+        time.sleep(0.75)
+        vals = m.read()
+        assert 5 <= len(vals) <= 8
+        assert vals[0] == pytest.approx(0.005 + 2e-5)
+        m.drain()
+        assert m.read() == []
+        time.sleep(0.45)
+        assert 3 <= len(m.read()) <= 5
+    finally:
+        m.disconnect()
+
+
+def test_pm100a_engine_run_real_time():
+    from laserpower.clock import Clock
+    _, m = make_a()
+    m.connect()
+    try:
+        res = Acquisition(m, StabilitySettings(duration_s=3).to_plan(), Clock()).run()
+        assert res.completed and len(res.readings) == 3 and res.overruns == 0
+    finally:
+        m.disconnect()
+
+
+def test_pm100a_zero_falls_back_to_fixed_wait(monkeypatch):
+    monkeypatch.setattr(tl, "LEGACY_ZERO_WAIT_S", 0.1)
+    fake, m = make_a()
+    m.connect()
+    try:
+        m.zero()
+        time.sleep(0.35)
+        vals = m.read()
+        assert vals and all(v == pytest.approx(0.005) for v in vals)
+    finally:
+        m.disconnect()
+
+
+def test_pm100a_link_loss_reported():
+    fake, m = make_a()
+    m.connect()
+    time.sleep(0.25)
+    fake.alive = False
+    time.sleep(0.4)
+    with pytest.raises(MeterError):
+        m.read()
+    assert not m.connected

@@ -102,6 +102,7 @@ class LaserPowerApp(App):
                  output_dir: str | Path = "data", log_path: Path | None = None) -> None:
         super().__init__()
         self.log_path = log_path
+        self._meter_name_default = meter.name.split(" ")[0]
         self.meter = meter
         self.clock = clock or Clock()
         self.output_dir = str(output_dir)
@@ -257,6 +258,10 @@ class LaserPowerApp(App):
 
     def _on_connected(self, info) -> None:
         self._set_conn("connected")
+        name_in = self.query_one("#meter-name", Input)
+        new_name = self.meter.name.split(" ")[0]
+        if name_in.value == self._meter_name_default:  # user hasn't edited it
+            name_in.value = self._meter_name_default = new_name
         log.info("connected: %s; wavelength %d nm (range %d-%d)", self.meter.describe(),
                  info.set_nm, info.min_nm, info.max_nm)
         self._wavelength = info.set_nm

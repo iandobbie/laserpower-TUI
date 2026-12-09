@@ -185,7 +185,7 @@ def main() -> None:
         for _ in range(10):
             r = q("SYST:ERR?")
             out.append(r)
-            if r.startswith("0") or r.startswith("<"):
+            if r.lstrip("+").startswith("0") or r.startswith("<"):
                 break
         return out
 
@@ -201,7 +201,8 @@ def main() -> None:
     for cmd in ("SENS:POW:UNIT W", ):
         step("", cmd, False)
     for cmd in ("SENS:CORR:WAV?", "SENS:CORR:WAV? MIN", "SENS:CORR:WAV? MAX", "SENS:AVER:COUN?",
-                "SENS:AVER?", "SENS:POW:RANG:AUTO?", "MEAS:POW?"):
+                "SENS:AVER?", "SENS:POW:RANG:AUTO?", "SENS:CORR:COLL:ZERO:STAT?",
+                "SENS:CORR:COLL:ZERO:MAGN?", "MEAS:POW?"):
         step("", cmd)
     print(f"    error queue: {errs()}")
 
