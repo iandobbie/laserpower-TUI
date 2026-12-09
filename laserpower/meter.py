@@ -12,6 +12,7 @@ Device facts (see pyFieldMaxII/fieldmax.py):
 
 from __future__ import annotations
 
+import logging
 import math
 import os
 import random
@@ -19,6 +20,8 @@ import threading
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+
+log = logging.getLogger(__name__)
 
 SAMPLE_RATE_HZ = 10
 CHUNK = 8  # max samples returned by one read()
@@ -117,10 +120,13 @@ class FieldMaxMeter(PowerMeter):
                 if not self.serial:
                     raise MeterError("Meter did not report a serial number (not plugged in?)")
                 self._connected = True
-            except MeterError:
+                log.info("connected: %s S/N %s", self.name, self.serial)
+            except MeterError as e:
+                log.error("connect failed: %s", e)
                 self._release()
                 raise
             except (FileNotFoundError, AttributeError, OSError, RuntimeError) as e:
+                log.exception("connect failed")
                 self._release()
                 raise MeterError(str(e) or type(e).__name__) from e
 

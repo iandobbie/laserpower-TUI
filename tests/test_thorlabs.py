@@ -89,3 +89,17 @@ def test_unplug_marks_disconnected():
     assert not m.connected
     with pytest.raises(MeterError, match="not connected"):
         m.read()
+
+
+def test_log_file_is_written_and_dated(tmp_path):
+    import logging, re
+    from laserpower.logs import setup_logging
+    path = setup_logging(tmp_path)
+    logging.getLogger("laserpower.test").error("something %s", "bad")
+    for h in logging.getLogger("laserpower").handlers:
+        h.flush()
+    assert re.fullmatch(r"laserpower-\d{4}-\d{2}-\d{2}\.log", path.name)
+    text = path.read_text()
+    assert re.search(r"^\d{4}-\d{2}-\d{2} \d\d:\d\d:\d\d\.\d{3} ERROR   laserpower.test: something bad$",
+                     text, re.M)
+    assert "laserpower started" in text

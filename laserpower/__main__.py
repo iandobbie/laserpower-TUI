@@ -18,10 +18,14 @@ def main() -> None:
                                  "$FIELDMAX2LIB_DLL / $TLPMX_DLL")
     p.add_argument("--resource", help="thorlabs only: VISA resource name if several meters are "
                                       "attached (default: first one found)")
+    p.add_argument("--log-dir", default="logs", help="where the date-stamped log file is written")
     p.add_argument("--output-dir", default="data", help="where CSV files are written")
     a = p.parse_args()
 
     from .app import LaserPowerApp
+    from .logs import setup_logging
+
+    log_path = setup_logging(a.log_dir)
 
     if a.simulate:
         clock = Clock(a.sim_speed)
@@ -33,7 +37,7 @@ def main() -> None:
             meter = ThorlabsMeter(a.dll, a.resource)
         else:
             meter = FieldMaxMeter(a.dll)
-    LaserPowerApp(meter, clock, a.output_dir).run()
+    LaserPowerApp(meter, clock, a.output_dir, log_path).run()
 
 
 if __name__ == "__main__":

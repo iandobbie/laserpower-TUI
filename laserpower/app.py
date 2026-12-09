@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from dataclasses import fields
@@ -24,6 +25,8 @@ from .clock import Clock
 from .meter import MeterError, PowerMeter, SimulatedMeter
 from .settings import MODES, parse_settings, plan_duration_s, plan_readings
 from .storage import CsvRecorder, RunInfo, computer_name
+
+log = logging.getLogger("laserpower.app")
 
 # Edited settings apply to a single run; afterwards the fields go back to the defaults.
 RESET_AFTER_RUN = True
@@ -64,6 +67,7 @@ class LaserPowerApp(App):
     #note { width: 1fr; }
     #live { height: 1; }
     #conn { height: 1; }
+    #conn-detail { display: none; height: auto; color: $error; margin-bottom: 1; }
     #wavelength { width: 12; }
     #wl-range { margin-left: 2; color: $text-muted; }
     Button { margin-right: 1; }
@@ -95,8 +99,9 @@ class LaserPowerApp(App):
     ]
 
     def __init__(self, meter: PowerMeter, clock: Clock | None = None,
-                 output_dir: str | Path = "data") -> None:
+                 output_dir: str | Path = "data", log_path: Path | None = None) -> None:
         super().__init__()
+        self.log_path = log_path
         self.meter = meter
         self.clock = clock or Clock()
         self.output_dir = str(output_dir)
@@ -117,6 +122,7 @@ class LaserPowerApp(App):
                 yield Static("", id="conn")
                 yield Button("Reconnect", id="reconnect", variant="warning")
                 yield Static("— ", id="live")
+            yield Static("", id="conn-detail")
             with Vertical(id="config"):
                 with Horizontal(classes="row"):
                     yield Label("Detection wavelength (nm)", id="wl-label")
@@ -183,9 +189,14 @@ class LaserPowerApp(App):
         self.action_reconnect()
 
     def on_unmount(self) -> None:
+        log.info("laserpower exiting")
         self._quit.set()
         if self._acq:
             self._acq.stop()
+
+    def _handle_exception(self, error: Exception) -> None:
+        log.critical("unhandled exception in app", exc_info=error)
+        super()._handle_exception(error)
 
     def _ui(self, fn, *args) -> None:
         """Run ``fn`` on the UI thread from a worker thread."""
@@ -204,12 +215,18 @@ class LaserPowerApp(App):
     # ------------------------------------------------------------ connection
     def _set_conn(self, state: str, detail: str = "") -> None:
         conn = self.query_one("#conn", Static)
+        det = self.query_one("#conn-detail", Static)
+        det.styles.display = "none"
         if state == "connected":
             conn.update(Text.assemble(("● ", "green"), f"Connected  {self.meter.describe()}"))
         elif state == "connecting":
             conn.update(Text.assemble(("● ", "yellow"), "Connecting…"))
         else:
-            conn.update(Text.assemble(("● ", "red"), "Disconnected", (f"  {detail}", "dim")))
+            conn.update(Text.assemble(("● ", "red"), "Disconnected"))
+            if detail:  # full, wrapped message on its own line (the status line would truncate it)
+                where = f"\n(Log file: {self.log_path})" if self.log_path else ""
+                det.update(detail + where)
+                det.styles.display = "block"
             self.query_one("#live", Static).update("— ")
         self.refresh_bindings()
 
@@ -227,15 +244,21 @@ class LaserPowerApp(App):
             self.meter.disconnect()
             self.meter.connect()
             info = self.meter.get_wavelength()
-        except MeterError as e:
+        except Exception as e:  # MeterError, or anything unexpected from a driver
             self._connecting = False
-            self._ui(self._set_conn, "disconnected", str(e))
+            if isinstance(e, MeterError):
+                log.error("connect failed: %s", e)
+            else:
+                log.exception("connect failed (unexpected error)")
+            self._ui(self._set_conn, "disconnected", str(e) or type(e).__name__)
             return
         self._connecting = False
         self._ui(self._on_connected, info)
 
     def _on_connected(self, info) -> None:
         self._set_conn("connected")
+        log.info("connected: %s; wavelength %d nm (range %d-%d)", self.meter.describe(),
+                 info.set_nm, info.min_nm, info.max_nm)
         self._wavelength = info.set_nm
         self.query_one("#wavelength", Input).value = str(info.set_nm)
         self.query_one("#wl-range", Static).update(
@@ -243,6 +266,7 @@ class LaserPowerApp(App):
         self.notify(f"Connected to {self.meter.describe()}")
 
     def _connection_lost(self, why: str) -> None:
+        log.error("connection lost: %s", why)
         self.meter.mark_lost()
         self._set_conn("disconnected", why + " — press Reconnect (Ctrl+R)")
 
@@ -277,11 +301,13 @@ class LaserPowerApp(App):
         try:
             info = self.meter.set_wavelength(nm)
         except MeterError as e:
+            log.error("could not set wavelength: %s", e)
             self._ui(self.notify, f"Could not set wavelength: {e}", "error")
             return
         self._ui(self._wavelength_set, nm, info)
 
     def _wavelength_set(self, requested: int, info) -> None:
+        log.info("wavelength set: requested %d nm, meter now %d nm", requested, info.set_nm)
         self._wavelength = info.set_nm
         self.query_one("#wavelength", Input).value = str(info.set_nm)
         if info.set_nm != requested:
@@ -381,6 +407,7 @@ class LaserPowerApp(App):
         self._ui(self._zero_done, err)
 
     def _zero_done(self, err: str | None) -> None:
+        log.info("zero meter: %s", f"FAILED: {err}" if err else "ok")
         self.query_one("#zero", Button).disabled = self._acquiring
         st = self.query_one("#status", Static)
         if err:
@@ -458,6 +485,7 @@ class LaserPowerApp(App):
                        int(self._wavelength or 0), computer_name(),
                        self.query_one("#note", Input).value.strip())
         out_dir = self.query_one("#out-dir", Input).value.strip() or "data"
+        log.info("run start: mode=%s settings=%s info=%s out_dir=%s", mode, settings, info, out_dir)
         self._run_mode = mode
         self._readings = []
         self._acq = Acquisition(
@@ -594,6 +622,11 @@ class LaserPowerApp(App):
         self.query_one("#stats", Static).update(Group(*content) if content else "")
 
     def _run_finished(self, result, path, error: str | None) -> None:
+        if error:
+            log.error("run failed to start: %s", error)
+        else:
+            log.info("run end: completed=%s readings=%d error=%s overruns=%d file=%s",
+                     result.completed, len(result.readings), result.error, result.overruns, path)
         self._set_running(False)
         self._set_banner("")
         self.query_one("#continue", Button).styles.display = "none"

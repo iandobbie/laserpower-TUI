@@ -26,6 +26,7 @@ from typing import Callable, Protocol
 from .meter import CHUNK, MeterError, PowerMeter, WavelengthInfo
 
 log = logging.getLogger(__name__)
+_QUIET = ('FETC:ARR:TEXT?',)  # polled several times a second; not worth logging
 
 DEFAULT_DLL_PATH = r"C:\Program Files\IVI Foundation\VISA\Win64\Bin\TLPMX_64.dll"
 AVG_FOR_10HZ = 100  # slow measurement system runs at 1 kHz / AVG
@@ -61,17 +62,113 @@ class TlpmxTransport:
             fn = getattr(lib, name)
             fn.restype, fn.argtypes = i32, args
         self._h = u32(0)
+        self._open = False
         count = u32(0)
         self._chk(lib.TLPMX_findRsrc(0, c.byref(count)), "findRsrc")
+        log.info("TLPMX_findRsrc: %d device(s)", count.value)
         if count.value == 0:
             raise MeterError("No Thorlabs power meter found (plugged in? Thorlabs VISA driver active?)")
-        if resource:
-            name_b = resource.encode()
-        else:
+        names: list[bytes] = []
+        for i in range(count.value):
             buf = c.create_string_buffer(256)
-            self._chk(lib.TLPMX_getRsrcName(0, 0, buf), "getRsrcName")
-            name_b = buf.value
-        self._chk(lib.TLPMX_init(name_b, 1, 0, c.byref(self._h)), "init")
+            self._chk(lib.TLPMX_getRsrcName(0, i, buf), "getRsrcName")
+            names.append(buf.value)
+            log.info("  resource[%d] = %s", i, buf.value.decode(errors="replace"))
+        candidates = [resource.encode()] if resource else names
+        failures = []
+        for name_b in candidates:
+            # IDQuery=1 checks the model against the driver's list; fall back to 0 if refused.
+            for idq in (1, 0):
+                handle = u32(0)
+                status = lib.TLPMX_init(name_b, idq, 0, c.byref(handle))
+                log.info("TLPMX_init(%s, IDQuery=%d) -> status 0x%08X", name_b.decode(errors="replace"),
+                         idq, status & 0xFFFFFFFF)
+                if status >= 0:
+                    self._h = handle
+                    log.info("opened %s (IDQuery=%d)", name_b.decode(errors="replace"), idq)
+                    break
+                failures.append(f"{name_b.decode(errors='replace')} (IDQuery={idq}): "
+                                f"{self._message(status)}")
+                log.warning("init failed: %s", failures[-1])
+            else:
+                continue
+            break
+        else:
+            raise MeterError("TLPMX init failed. " + " | ".join(failures))
+        self._open = True
+
+    def _message(self, status: int) -> str:
+        msg = c.create_string_buffer(512)
+        try:
+            self._lib.TLPMX_errorMessage(self._h, status, msg)
+        except Exception:
+            pass
+        return f"{msg.value.decode(errors='replace') or 'unknown error'} [0x{status & 0xFFFFFFFF:08X}]"
+
+    def _chk(self, status: int, what: str) -> None:
+        if status < 0:  # positive values are warnings
+            raise MeterError(f"TLPMX {what} failed: {self._message(status)}")
+
+    def write(self, cmd: str) -> None: ...
+    def read(self) -> str: ...
+    def close(self) -> None: ...
+
+
+class TlpmxTransport:
+    """SCPI over ``TLPMX_64.dll`` (ctypes)."""
+
+    def __init__(self, dll_path: str | None = None, resource: str | None = None) -> None:
+        path = dll_path or os.environ.get("TLPMX_DLL") or DEFAULT_DLL_PATH
+        try:
+            self._lib = lib = c.cdll.LoadLibrary(path)
+        except (OSError, AttributeError) as e:
+            raise MeterError(f"Cannot load Thorlabs driver {path!r}: {e}") from e
+        i32, u32, u16, cp = c.c_int32, c.c_uint32, c.c_uint16, c.c_char_p
+        for name, args in {
+            "TLPMX_findRsrc": [u32, c.POINTER(u32)],
+            "TLPMX_getRsrcName": [u32, u32, cp],
+            "TLPMX_init": [cp, u16, u16, c.POINTER(u32)],
+            "TLPMX_close": [u32],
+            "TLPMX_writeRaw": [u32, cp],
+            "TLPMX_readRaw": [u32, cp, u32, c.POINTER(u32)],
+            "TLPMX_errorMessage": [u32, i32, cp],
+        }.items():
+            fn = getattr(lib, name)
+            fn.restype, fn.argtypes = i32, args
+        self._h = u32(0)
+        self._open = False
+        count = u32(0)
+        self._chk(lib.TLPMX_findRsrc(0, c.byref(count)), "findRsrc")
+        log.info("TLPMX_findRsrc: %d device(s)", count.value)
+        if count.value == 0:
+            raise MeterError("No Thorlabs power meter found (plugged in? Thorlabs VISA driver active?)")
+        names: list[bytes] = []
+        for i in range(count.value):
+            buf = c.create_string_buffer(256)
+            self._chk(lib.TLPMX_getRsrcName(0, i, buf), "getRsrcName")
+            names.append(buf.value)
+            log.info("  resource[%d] = %s", i, buf.value.decode(errors="replace"))
+        candidates = [resource.encode()] if resource else names
+        failures = []
+        for name_b in candidates:
+            # IDQuery=1 checks the model against the driver's list; fall back to 0 if refused.
+            for idq in (1, 0):
+                handle = u32(0)
+                status = lib.TLPMX_init(name_b, idq, 0, c.byref(handle))
+                log.info("TLPMX_init(%s, IDQuery=%d) -> status 0x%08X", name_b.decode(errors="replace"),
+                         idq, status & 0xFFFFFFFF)
+                if status >= 0:
+                    self._h = handle
+                    log.info("opened %s (IDQuery=%d)", name_b.decode(errors="replace"), idq)
+                    break
+                failures.append(f"{name_b.decode(errors='replace')} (IDQuery={idq}): "
+                                f"{self._message(status)}")
+                log.warning("init failed: %s", failures[-1])
+            else:
+                continue
+            break
+        else:
+            raise MeterError("TLPMX init failed. " + " | ".join(failures))
         self._open = True
 
     def _chk(self, status: int, what: str) -> None:
@@ -84,13 +181,20 @@ class TlpmxTransport:
             raise MeterError(f"TLPMX {what} failed: {msg.value.decode(errors='replace') or hex(status & 0xFFFFFFFF)}")
 
     def write(self, cmd: str) -> None:
+        if not cmd.startswith(_QUIET):
+            log.debug("SCPI > %s", cmd)
         self._chk(self._lib.TLPMX_writeRaw(self._h, cmd.encode("ascii")), f"write {cmd!r}")
+        self._last = cmd
 
     def read(self) -> str:
         buf = c.create_string_buffer(4096)
         n = c.c_uint32(0)
-        self._chk(self._lib.TLPMX_readRaw(self._h, buf, 4096, c.byref(n)), "read")
-        return buf.raw[: n.value].decode("ascii", "replace").strip()
+        self._chk(self._lib.TLPMX_readRaw(self._h, buf, 4096, c.byref(n)),
+                  f"read (after {getattr(self, '_last', '?')!r})")
+        reply = buf.raw[: n.value].decode("ascii", "replace").strip()
+        if not getattr(self, "_last", "").startswith(_QUIET):
+            log.debug("SCPI < %s", reply)
+        return reply
 
     def close(self) -> None:
         if self._open:
@@ -196,10 +300,13 @@ class ThorlabsMeter(PowerMeter):
                 if errs:
                     raise MeterError("Meter rejected setup: " + "; ".join(errs))
                 self._connected = True
-            except MeterError:
+                log.info("connected: %s", self.describe())
+            except MeterError as e:
+                log.error("connect failed: %s", e)
                 self._release()
                 raise
             except Exception as e:
+                log.exception("connect failed")
                 self._release()
                 raise MeterError(str(e) or type(e).__name__) from e
 
