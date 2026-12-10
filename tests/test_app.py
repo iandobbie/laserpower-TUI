@@ -101,3 +101,24 @@ async def test_zero_removes_background(tmp_path):
         await wait_for(lambda: not app._zeroing and not app.query_one("#zero").disabled)
         await asyncio.sleep(0.5)
         assert abs(sum(m.read())) / 5 < 1e-5
+
+
+async def test_unsent_wavelength_blocks_start(tmp_path):
+    app, m = make_app(tmp_path, speed=100)
+    async with app.run_test(size=(140, 60)) as pilot:
+        await wait_for(lambda: m.connected)
+        await pilot.pause(0.5)
+        assert "sent" in str(app.query_one("#wl-state").render())
+        app.query_one("#wavelength").value = "561"
+        await pilot.pause()
+        assert "not sent" in str(app.query_one("#wl-state").render())
+        assert app.query_one("#wavelength").has_class("pending")
+        app.query_one("#short__duration_s").value = "5"
+        await pilot.click("#start")
+        await pilot.pause(0.3)
+        assert not app._acquiring and not app._readings
+        await pilot.click("#set-wl")
+        await wait_for(lambda: not app.query_one("#wavelength").has_class("pending"))
+        assert m.get_wavelength().set_nm == 561
+        await pilot.click("#start")
+        await wait_for(lambda: not app._acquiring and app._readings, timeout=30)

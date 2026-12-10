@@ -70,6 +70,8 @@ class LaserPowerApp(App):
     #conn-detail { display: none; height: auto; color: $error; margin-bottom: 1; }
     #wavelength { width: 12; }
     #wl-range { margin-left: 2; color: $text-muted; }
+    #wl-state { margin-left: 2; width: auto; }
+    #wavelength.pending { background: $warning 40%; }
     Button { margin-right: 1; }
     .frow { height: 1; margin-bottom: 0; }
     .flabel { width: 46; height: 1; }
@@ -130,6 +132,7 @@ class LaserPowerApp(App):
                     yield Input("", id="wavelength", type="integer")
                     yield Button("Set", id="set-wl")
                     yield Button("Zero meter", id="zero", variant="primary")
+                    yield Static("", id="wl-state")
                     yield Static("", id="wl-range")
                 with Horizontal(classes="row"):
                     yield Label("Note (saved in file header)", id="note-label")
@@ -230,6 +233,7 @@ class LaserPowerApp(App):
                 det.styles.display = "block"
             self.query_one("#live", Static).update("— ")
         self.refresh_bindings()
+        self._refresh_wl_state()
 
     def action_reconnect(self) -> None:
         if self._acquiring:
@@ -267,7 +271,8 @@ class LaserPowerApp(App):
         self._wavelength = info.set_nm
         self.query_one("#wavelength", Input).value = str(info.set_nm)
         self.query_one("#wl-range", Static).update(
-            f"meter range {info.min_nm}–{info.max_nm} nm")
+            f"(range {info.min_nm}–{info.max_nm} nm)")
+        self._refresh_wl_state()
         self.notify(f"Connected to {self.meter.describe()}")
 
     def _connection_lost(self, why: str) -> None:
@@ -301,6 +306,27 @@ class LaserPowerApp(App):
         self.query_one("#live", Static).update(format_power(w))
 
     # ------------------------------------------------------------ wavelength
+    def _wavelength_pending(self) -> bool:
+        """True if the box holds a value that has not been sent to the meter."""
+        if not self.meter.connected or self._wavelength is None:
+            return False
+        try:
+            return int(self.query_one("#wavelength", Input).value) != self._wavelength
+        except ValueError:
+            return True
+
+    def _refresh_wl_state(self) -> None:
+        inp = self.query_one("#wavelength", Input)
+        st = self.query_one("#wl-state", Static)
+        pending = self._wavelength_pending()
+        inp.set_class(pending, "pending")
+        if not self.meter.connected or self._wavelength is None:
+            st.update("")
+        elif pending:
+            st.update(Text("⚠ NOT SENT: press Set", style="bold yellow"))
+        else:
+            st.update(Text(f"✓ {self._wavelength} nm sent", style="green"))
+
     @work(thread=True, group="wavelength", exclusive=True)
     def _set_wavelength_worker(self, nm: int) -> None:
         try:
@@ -315,6 +341,7 @@ class LaserPowerApp(App):
         log.info("wavelength set: requested %d nm, meter now %d nm", requested, info.set_nm)
         self._wavelength = info.set_nm
         self.query_one("#wavelength", Input).value = str(info.set_nm)
+        self._refresh_wl_state()
         if info.set_nm != requested:
             self.notify(f"{requested} nm is outside the sensor range "
                         f"({info.min_nm}–{info.max_nm}); meter set to {info.set_nm} nm",
@@ -348,6 +375,8 @@ class LaserPowerApp(App):
                    f"recording time{extra}")
 
     def on_input_changed(self, ev: Input.Changed) -> None:
+        if ev.input.id == "wavelength":
+            self._refresh_wl_state()
         if ev.input.id and "__" in ev.input.id:
             self._update_estimate(ev.input.id.split("__")[0])
 
@@ -476,6 +505,11 @@ class LaserPowerApp(App):
             return
         if not self.meter.connected:
             self.notify("Meter is not connected — press Reconnect (Ctrl+R)", severity="error")
+            return
+        if self._wavelength_pending():
+            self.notify("The wavelength in the box has not been sent to the meter. "
+                        "Press Set (or Enter in the box) first.", severity="error", timeout=10)
+            self.query_one("#set-wl", Button).focus()
             return
         mode = self._mode()
         try:
