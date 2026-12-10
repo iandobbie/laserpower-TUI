@@ -34,7 +34,7 @@ from typing import Callable, Protocol
 from .meter import CHUNK, SAMPLE_RATE_HZ, MeterError, PowerMeter, WavelengthInfo
 
 log = logging.getLogger(__name__)
-_QUIET = ('FETC:ARR:TEXT?',)  # polled several times a second; not worth logging
+_QUIET = ('FETC:ARR:TEXT?', 'MEAS:POW?')  # data polling (several times a second): not logged
 
 DEFAULT_DLL_PATH = r"C:\Program Files\IVI Foundation\VISA\Win64\Bin\TLPMX_64.dll"
 AVG_FOR_10HZ = 100  # slow measurement system runs at 1 kHz / AVG
