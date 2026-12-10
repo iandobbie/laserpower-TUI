@@ -3,3 +3,8 @@ data/
 __pycache__/
 *.egg-info/
 logs/
+
+# editor lock/backup files
+.#*
+*~
+\#*#
