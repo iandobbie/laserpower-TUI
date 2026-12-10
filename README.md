@@ -1,45 +1,179 @@
 # laserpower
 
-Textual TUI for measuring laser power with a Coherent FieldMaxII meter.
+A text user interface (TUI, built with [Textual](https://textual.textualize.io/)) for measuring
+laser power at a microscope with a USB power meter. It records short-term stability,
+long-term stability and linearity runs and saves each run as a CSV file.
 
-## Run
+## Supported meters
 
-Windows (hardware): install the vendor wrapper, then this package:
+| Meter | Status |
+|---|---|
+| Coherent FieldMaxII | tested |
+| Thorlabs PM100A (with S121C head) | tested |
+| Thorlabs PM100D, PM100D2, PM100D3, PM100USB (any photodiode head, e.g. S170C) | not tested |
 
-    pip install -e C:\path\to\pyFieldMaxII
+The Coherent and Thorlabs drivers are Windows only. A simulated meter lets you try the
+program on any machine (see [Running without hardware](#running-without-hardware)).
+
+## Installation
+
+### 1. Manufacturer software
+
+Each meter needs its driver installed, most easily by installing the manufacturer's software.
+The versions used successfully so far:
+
+| Meter | Software | Version |
+|---|---|---|
+| FieldMaxII | FieldMaxII PC software | 3.3.0.1 |
+| Thorlabs | Optical Power Monitor | 7.0.5320.947 |
+
+The Thorlabs software provides `TLPMX_64.dll` and the VISA drivers. The Coherent software
+provides `FieldMax2Lib.dll`.
+
+### 2. Python
+
+Install Python (64-bit) and create a virtual environment for these packages, e.g.
+
+    python -m venv venv
+    venv\Scripts\activate
+
+### 3. Packages
+
+For a **Coherent** meter you also need the Python wrapper for its DLL,
+[pyFieldMaxII](https://github.com/jscman/pyFieldMaxII). Clone it and, in its main directory:
+
     pip install -e .
-    laserpower [--dll PATH_TO_FieldMax2Lib.dll] [--output-dir data]
 
-Thorlabs PM100-series consoles (PM100D2, PM100A, ...) with photodiode heads (S170C, S121C, ...): install the Thorlabs Optical Power Monitor software (provides
-`TLPMX_64.dll` and the VISA drivers), then
+A Thorlabs meter needs no extra Python package, only the DLL from step 1.
 
-    laserpower --meter thorlabs [--dll PATH_TO_TLPMX_64.dll] [--resource USB0::...::INSTR]
+Then clone the laserpower-TUI repository, move to its root directory and install it:
 
-Newer consoles (PM100D2/D3) run at 10 Hz from the meter queue; the PM100A/PM100D/PM100USB have no queue, so a background thread polls `MEAS:POW?` at 10 Hz (averaging count auto-tuned at connect). Auto-range is on, W units, and is
-read through its measurement queue in the same way as the FieldMaxII. Zeroing needs the sensor
-fully covered. The detection wavelength range shown comes from the sensor head (S170C: 350-1100 nm).
+    pip install -e .
 
-Anywhere (no hardware, e.g. Mac): `laserpower --simulate [--sim-speed 20]`
-(`--sim-speed` compresses time so a 30 min run takes ~90 s; `Ctrl+U` simulates unplug/replug).
+## Running
 
-Zero the meter (background light offset) with the **Zero meter** button next to the wavelength; block the laser first. It is disabled during runs.
+Start the program with
+
+    laserpower
+
+(or `python -m laserpower`). It connects to the meter at start-up. If the meter is
+disconnected later, press **Reconnect** (`Ctrl+R`).
+
+### Coherent FieldMaxII (default)
+
+    laserpower [--dll PATH_TO_FieldMax2Lib.dll] [--output-dir data] [--log-dir logs]
+
+### Thorlabs
+
+    laserpower --meter thorlabs [--dll PATH_TO_TLPMX_64.dll] [--resource VISA_NAME] [--output-dir data] [--log-dir logs]
+
+Close the Thorlabs *Optical Power Monitor* application first: while it is running it holds
+the meter and laserpower cannot open it.
+
+### Command-line options
+
+| Option | Applies to | Meaning |
+|---|---|---|
+| `--meter {fieldmax,thorlabs}` | all | Meter type. Default `fieldmax`. |
+| `--dll PATH` | FieldMaxII, Thorlabs | Full path of the meter's DLL (`FieldMax2Lib.dll`, or `TLPMX_64.dll` with `--meter thorlabs`). Only needed if the DLL is not in the standard install location. The environment variables `FIELDMAX2LIB_DLL` and `TLPMX_DLL` can be used instead. |
+| `--resource NAME` | Thorlabs | The meter's VISA address, e.g. `USB0::0x1313::0x8079::P1000558::INSTR`. Only needed if **several** Thorlabs meters are connected: by default the first one found is used. |
+| `--output-dir DIR` | all | Folder for the CSV data files. Default `data`. It can also be changed in the program under *Output & run info*. |
+| `--log-dir DIR` | all | Folder for the log file. Default `logs`. |
+| `--simulate` | none | Use a simulated meter instead of hardware. |
+| `--sim-speed N` | with `--simulate` | Run the simulation `N` times faster than real time. |
+
+The log file, `logs/laserpower-YYYY-MM-DD.log`, has a time stamp on every line and records
+connection attempts, errors, wavelength changes, zeroing and run starts and ends. Please
+include it when reporting a problem.
+
+### Running without hardware
+
+    laserpower --simulate [--sim-speed 20]
+
+`--sim-speed 20` makes a 30 minute run take about 90 seconds. In this mode `Ctrl+U`
+simulates unplugging and re-plugging the meter.
+
+### Diagnosing a Thorlabs connection problem
+
+    python -m laserpower.probe --dll "C:\Program Files\IVI Foundation\VISA\Win64\Bin\TLPMX_64.dll"
+
+prints what each layer (driver, device discovery, opening the meter, commands) returns.
+
+## Using the program
+
+1. **Wavelength**: enter the detection wavelength in nm and press **Set** (or Enter). The valid
+   range comes from the meter and sensor head; values outside it are changed by the meter and
+   a warning is shown.
+2. **Zero meter**: with the laser blocked (and the sensor covered for Thorlabs), press
+   **Zero meter** to remove the background/dark offset. It is disabled while a run is in progress.
+3. **Note**: free text that is saved at the top of the data file (sample, objective, who is
+   measuring...). It starts blank and keeps its text between runs.
+4. Pick a mode tab (see below), edit the settings if needed and press **Start** (`Ctrl+S`).
+   **Stop** (`Esc`) ends a run early. Edited settings apply to one run only: they return to the
+   defaults when the run ends (**Reset defaults** does the same on demand).
+5. During a run the plot and statistics update live, and the data file is written as the run
+   goes, so nothing is lost if the run is stopped or the meter disconnects.
 
 Keys: `Ctrl+R` reconnect, `Ctrl+S` start, `Esc` stop, `Ctrl+Q` quit.
 
-## Modes (defaults editable per run, restored after each run)
+Under *Output & run info* you can set the light-source name (default: the wavelength), the
+power-meter name, the measuring location and the output folder; these are written to the data file.
 
-| Mode | Default |
-|---|---|
-| Short-term stability | a reading every 1 s for 300 s |
-| Long-term stability | a reading every 30 s for 1800 s |
-| Linearity | 10 %→100 % in 10 % steps, 30 s per level, 1 s averages; pauses for you to set the laser |
+## Modes
+
+The meter delivers 10 readings per second. Each value written to the file (a "reading") is the
+mean of the 10 Hz samples in a window of *Averaging per reading* seconds, taken once every
+*Reading interval*.
+
+| Mode | Default | What it records |
+|---|---|---|
+| Short-term stability | a reading every 1 s for 300 s (300 readings) | Power at a fixed laser setting. Each reading is a single 0.1 s sample. |
+| Long-term stability | a reading every 30 s for 1800 s (60 readings) | As above, over a longer time. |
+| Linearity | 10 %→100 % in 10 % steps, 30 s per level, 1 s averages (30 readings per level) | Power against laser intensity. For each level the program asks you to set the laser and press **Continue**, then records for 30 s. Live power is shown while you adjust. |
+
+Settings:
+
+| Setting | Modes | Meaning |
+|---|---|---|
+| Total duration (s) | stability | Length of the run. |
+| Reading interval (s) | stability | Time between readings. |
+| Averaging per reading (s) | all | Averaging window for each reading (must not exceed the interval). Default 0.1 s (a single sample) for stability, 1 s for linearity. |
+| Laser set point (%) | stability | The laser setting, recorded in the file; it does not control the laser. |
+| First level, Last level, Step (%) | linearity | The laser levels to measure. |
+| Measure time per level (s) | linearity | How long to record at each level. |
+| Pause for laser adjustment before each level | linearity | If ticked, waits for **Continue** before each level. |
+
+Times must be multiples of 0.1 s. The program shows the number of readings and total
+recording time for the current settings and rejects invalid values.
+
+The statistics panel shows mean, standard deviation (and as a % of the mean), min, max and
+max-min. For runs of 10 minutes or longer it also shows the linear trend in %/hour. For
+linearity it shows the mean and standard deviation at each level and a straight-line fit
+(R² and the largest deviation as a % of the maximum).
 
 ## Output
 
-One CSV per run in `data/` named `<mode>-<computer>-<wavelength>nm-<timestamp>.csv`. The header starts with `#computer_name` and `#notes` (the Note field), then the same layout as the dev notebook (`power_mw`, `power_set_point` as a
-0–1 fraction, `integration_time_seconds`). Rows are written as they arrive; aborted or failed runs
-are kept as `*-partial.csv`.
+One CSV file per run in the output folder, named
+
+    <mode>-<computer>-<wavelength>nm-<timestamp>.csv
+
+The header starts with `#computer_name` and `#notes` (the Note field), followed by the light
+source, power meter and acquisition date/time, and then one row per reading:
+`acquisition_datetime, light_source, power_meter, measuring_location, power_set_point,
+power_mw, integration_time_seconds`. `power_set_point` is a fraction (0–1). The file is called
+`*-INPROGRESS.csv` while the run is going, and `*-partial.csv` if the run was stopped or failed.
+
+## Notes on the meters
+
+- **FieldMaxII**: samples at 10 Hz; the program reads the meter's buffer every 0.4 s so no
+  samples are missed, and empties the buffer at the start of each recording.
+- **Thorlabs PM100D2/D3**: same behaviour, using the meter's own measurement queue.
+- **Thorlabs PM100A, PM100D, PM100USB**: these have no queue, so the program reads the meter
+  10 times a second, using an averaging count chosen at connection so that each reading takes
+  about 80 ms. Auto-range is on and units are watts. If the log contains
+  `reader fell behind the 10 Hz schedule`, readings were delayed.
 
 ## Tests
 
-    pip install -e ".[dev]" && pytest
+    pip install -e ".[dev]"
+    pytest
