@@ -518,7 +518,7 @@ class LaserPowerApp(App):
         except ValueError as e:
             self.notify(str(e), severity="error")
             return
-        light = self.query_one("#light-source", Input).value.strip() or str(self._wavelength)
+        light = self.query_one("#wavelength", Input).value.strip() or str(self._wavelength)
         info = RunInfo(light, self.query_one("#meter-name", Input).value.strip() or self.meter.name.split(" ")[0],
                        self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL",
                        int(self._wavelength or 0), computer_name(),
