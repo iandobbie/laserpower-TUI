@@ -111,7 +111,7 @@ async def test_unsent_wavelength_blocks_start(tmp_path):
         assert "sent" in str(app.query_one("#wl-state").render())
         app.query_one("#wavelength").value = "561"
         await pilot.pause()
-        assert "not sent" in str(app.query_one("#wl-state").render())
+        assert "NOT SENT" in str(app.query_one("#wl-state").render())
         assert app.query_one("#wavelength").has_class("pending")
         app.query_one("#short__duration_s").value = "5"
         await pilot.click("#start")
