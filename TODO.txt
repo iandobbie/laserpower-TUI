@@ -2,30 +2,35 @@ Laserpower-TUI ToDo list for testing and adding functionality.
 ---------------------------------------------------------------
 
 IMD 2026-12-02
-
+Edits
+IMD 2-26-12-09
 
 - Further testing of the fieldmaxII version. So far have tested
 linearity and short term stability on one system. Needs more tests and
 on more systems.
-
-- Inital test of thorlabs meter support. Claude implemented this but I
-  haven't test it at all.
 
 - Documantation. How to setup for FieldmaxII and thorlabs meters. For
   setup exactly what do we need. Do we need to install python packages
   or other items or just have the dll's avalibale? How to run
   different sampling modes, what they sample exactly and suggested
   data collection schedule.
+
+  Added tot he README.md, need to check the install instructions are
+  complete etc... 
   
 
 - Expolore the posibility of using python interfaces to automatically
   change laser power, or the lasers in use. This would allow much more
   autamated data collection, simply mount detector, start the code and
   leave to record many samples, linarity, short term, long term,
-  across many wavelengths in one sitting with no manual intervention. 
+  across many wavelengths in one sitting with no manual intervention.
+
+  Discussed this with Julio, I think this is likely to be too system
+  specific so probably not worht implmenting. 
 
 - Investigate automated upload of data to OMERO-metrics once data
   collection is complete.
 
-- Support other laser meters. I have the FieldmaxII and hope to be
-  able to borrow a thorlabs meter. What other meters do people use?
+- Support other laser meters. Current system supports Coherent
+  FieldMaxII and thorlabs at least the PM100A but hopefully other
+  thorlab meters too.
