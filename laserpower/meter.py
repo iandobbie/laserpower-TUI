@@ -308,5 +308,5 @@ class SimulatedMeter(PowerMeter):
 def default_dll_path() -> str | None:
     dll=os.environ.get("FIELDMAX2LIB_DLL")
     if dll is None:
-        return ("C:\Program Files (x86)\Coherent\FieldMaxII PC\Drivers\Win10\FieldMax2Lib.dll")
+        return r"C:\Program Files (x86)\Coherent\FieldMaxII PC\Drivers\Win10\FieldMax2Lib.dll"
     return (dll)
