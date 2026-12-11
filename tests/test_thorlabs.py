@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from laserpower.acquisition import Acquisition
@@ -177,3 +179,34 @@ def test_pm100a_link_loss_reported():
     with pytest.raises(MeterError):
         m.read()
     assert not m.connected
+
+
+# ---- FieldMax DLL discovery --------------------------------------------------------------
+def _touch(p):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(b"")
+    return str(p)
+
+
+@pytest.mark.parametrize("rel", [("Win10", "x64"), ("Win10", "FieldMax2Lib", "x64"), ("Win10",)])
+def test_fieldmax_dll_found_in_known_layouts(tmp_path, rel):
+    from laserpower.meter import find_fieldmax_dll
+    want = _touch(tmp_path / "Coherent" / "FieldMaxII PC" / "Drivers" / Path(*rel) / "FieldMax2Lib.dll")
+    assert find_fieldmax_dll(roots=[str(tmp_path)]) == want
+
+
+def test_fieldmax_dll_search_and_errors(tmp_path, monkeypatch):
+    from laserpower.meter import find_fieldmax_dll
+    monkeypatch.delenv("FIELDMAX2LIB_DLL", raising=False)
+    base = tmp_path / "Coherent" / "FieldMaxII PC" / "Drivers"
+    _touch(base / "Other" / "x86" / "FieldMax2Lib.dll")
+    want = _touch(base / "Other" / "x64" / "FieldMax2Lib.dll")
+    assert find_fieldmax_dll(roots=[str(tmp_path)]) == want  # prefers the 64-bit build
+    with pytest.raises(MeterError, match="--dll"):
+        find_fieldmax_dll(roots=[str(tmp_path / "nothing")])
+    with pytest.raises(MeterError, match="not found at"):
+        find_fieldmax_dll(str(tmp_path / "missing.dll"))
+    explicit = _touch(tmp_path / "mine.dll")
+    assert find_fieldmax_dll(explicit) == explicit
+    monkeypatch.setenv("FIELDMAX2LIB_DLL", explicit)
+    assert find_fieldmax_dll() == explicit

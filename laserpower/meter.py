@@ -109,7 +109,9 @@ class FieldMaxMeter(PowerMeter):
             except ImportError as e:
                 raise MeterError("pyFieldMaxII ('fieldmax') is not installed") from e
             try:
-                fm = FieldMax(self._dll_path)
+                path = find_fieldmax_dll(self._dll_path)
+                log.info("using FieldMax DLL %s", path)
+                fm = FieldMax(path)
                 self._fm = fm
                 fm.open_driver()
                 fm.sync()
@@ -305,8 +307,41 @@ class SimulatedMeter(PowerMeter):
         return self.get_wavelength()
 
 
-def default_dll_path() -> str | None:
-    dll=os.environ.get("FIELDMAX2LIB_DLL")
-    if dll is None:
-        return r"C:\Program Files (x86)\Coherent\FieldMaxII\Drivers\x64\FieldMax2Lib.dll"
-    return (dll)
+def _program_files_roots() -> list[str]:
+    roots = [os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"),
+             r"C:\Program Files (x86)", r"C:\Program Files"]
+    return [r for i, r in enumerate(roots) if r and r not in roots[:i]]
+
+
+def find_fieldmax_dll(explicit: str | None = None, roots: list[str] | None = None) -> str:
+    """Locate ``FieldMax2Lib.dll``.
+
+    Order: the ``--dll`` argument, ``$FIELDMAX2LIB_DLL``, the known install layouts, then a search
+    under ``<Program Files>\\Coherent\\FieldMaxII PC\\Drivers``. Prefers the build matching the
+    Python bitness. Raises :class:`MeterError` listing every place tried.
+    """
+    import glob
+    import struct
+
+    explicit = explicit or os.environ.get("FIELDMAX2LIB_DLL")
+    if explicit:
+        if os.path.isfile(explicit):
+            return explicit
+        raise MeterError(f"FieldMax2Lib.dll not found at {explicit!r} "
+                         f"(from {'--dll' if not os.environ.get('FIELDMAX2LIB_DLL') else '$FIELDMAX2LIB_DLL'})")
+    arch = "x64" if struct.calcsize("P") == 8 else "x86"
+    tried: list[str] = []
+    for root in roots if roots is not None else _program_files_roots():
+        base = os.path.join(root, "Coherent", "FieldMaxII PC", "Drivers")
+        for rel in (("Win10", arch), ("Win10", "FieldMax2Lib", arch), ("Win10",)):
+            cand = os.path.join(base, *rel, "FieldMax2Lib.dll")
+            tried.append(cand)
+            if os.path.isfile(cand):
+                return cand
+        found = sorted(glob.glob(os.path.join(base, "**", "FieldMax2Lib.dll"), recursive=True),
+                       key=lambda f: (arch not in f.lower(), f))
+        tried.append(os.path.join(base, "**", "FieldMax2Lib.dll"))
+        if found:
+            return found[0]
+    raise MeterError("FieldMax2Lib.dll not found. Looked in: " + "; ".join(tried) +
+                     ". Install the FieldMaxII PC software or pass --dll PATH.")
