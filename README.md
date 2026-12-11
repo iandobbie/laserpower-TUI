@@ -130,6 +130,7 @@ mean of the 10 Hz samples in a window of *Averaging per reading* seconds, taken 
 | Short-term stability | a reading every 1 s for 300 s (300 readings) | Power at a fixed laser setting. Each reading is a single 0.1 s sample. |
 | Long-term stability | a reading every 30 s for 1800 s (60 readings) | As above, over a longer time. |
 | Linearity | 10 %→100 % in 10 % steps, 30 s per level, 1 s averages (30 readings per level) | Power against laser intensity. For each level the program asks you to set the laser and press **Continue**, then records for 30 s. Live power is shown while you adjust. |
+| Auto linearity | records 12 × 30 s + 10 s = 370 s | For microscopes whose macro steps the laser through 0 %, 10 % … 100 %, 0 % with no operator action. Start this mode, then start the macro. The power steps are found in the recorded data and each reading is tagged with its laser level. |
 
 Settings:
 
@@ -142,6 +143,20 @@ Settings:
 | First level, Last level, Step (%) | linearity | The laser levels to measure. |
 | Measure time per level (s) | linearity | How long to record at each level. |
 | Pause for laser adjustment before each level | linearity | If ticked, waits for **Continue** before each level. |
+
+**Auto linearity settings:** level step (10 %), time per level (30 s), whether the macro
+starts and/or ends with a 0 % level, extra recording time (10 s of slack), time discarded
+before and after each power change (2.5 s each: the power change is not instantaneous and the
+laser can overshoot), and averaging per reading (1 s). The recording length is
+(number of levels × time per level) + extra time, so you can start it and leave it. The program
+does not need to know when the macro starts: it splits the trace into exactly as many flat
+plateaus as there are levels, so the number and order of levels must match the macro. Warnings
+are shown (and logged) if a step is unclear, a level lasts much longer or shorter than expected,
+or a 0 % level reads more than 2 % of the maximum. The statistics panel also shows the start and
+end 0 % readings and their difference, a check for drift or changed background light.
+Two files are written: `autolinearity-raw-...csv` (every 1 s reading, `power_set_point` blank) and
+`autolinearity-...csv` (trimmed and tagged readings). If the run is stopped early only the raw file
+is written.
 
 Times must be multiples of 0.1 s. The program shows the number of readings and total
 recording time for the current settings and rejects invalid values.

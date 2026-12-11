@@ -122,6 +122,47 @@ class LinearitySettings:
         ]
 
 
+@dataclass
+class AutoLinearitySettings:
+    """Macro-driven linearity: laserpower only records; steps are found in the data afterwards."""
+
+    step_pct: float = _f(10.0, "Level step (macro)", "%")
+    dwell_s: float = _f(30.0, "Time per level (macro)", "s")
+    zero_start: bool = _f(True, "Macro starts with a 0 % level", kind="bool")
+    zero_end: bool = _f(True, "Macro ends with a 0 % level", kind="bool")
+    slack_s: float = _f(10.0, "Extra recording time", "s")
+    trim_before_s: float = _f(2.5, "Discard before each power change", "s")
+    trim_after_s: float = _f(2.5, "Discard after each power change", "s")
+    avg_s: float = _f(1.0, "Averaging per reading", "s")
+
+    def levels(self) -> list[float]:
+        n = int(math.floor(100 / self.step_pct + 1e-9))
+        mid = [round(self.step_pct * (i + 1), 6) for i in range(n)]
+        return ([0.0] if self.zero_start else []) + mid + ([0.0] if self.zero_end else [])
+
+    def validate(self) -> None:
+        if not 0 < self.step_pct <= 100:
+            raise ValueError("Level step must be in (0, 100] %")
+        for name in ("dwell_s", "avg_s"):
+            v = getattr(self, name)
+            if not v > 0 or not _on_grid(v):
+                raise ValueError(f"{name} must be a positive multiple of 0.1 s")
+        for name in ("slack_s", "trim_before_s", "trim_after_s"):
+            v = getattr(self, name)
+            if v < 0 or not _on_grid(v):
+                raise ValueError(f"{name} must be a multiple of 0.1 s, not negative")
+        if self.trim_before_s + self.trim_after_s >= self.dwell_s:
+            raise ValueError("The discarded time around each change must be less than the "
+                             "time per level")
+        if self.avg_s > self.dwell_s - self.trim_before_s - self.trim_after_s + 1e-9:
+            raise ValueError("Averaging time is longer than the data kept at each level")
+
+    def to_plan(self) -> list[Segment]:
+        total = len(self.levels()) * self.dwell_s + self.slack_s
+        # One continuous recording; readings are untagged (NaN set point) until analysed.
+        return [Segment(float("nan"), total, self.avg_s, self.avg_s, False, "macro run")]
+
+
 @dataclass(frozen=True)
 class ModeSpec:
     key: str
@@ -129,6 +170,7 @@ class ModeSpec:
     description: str
     settings_cls: type
     file_prefix: str
+    post_analysis: bool = False  # steps are detected and tagged after the recording
 
 
 MODES: dict[str, ModeSpec] = {
@@ -141,6 +183,10 @@ MODES: dict[str, ModeSpec] = {
     "linearity": ModeSpec("linearity", "Linearity",
                           "Steps through laser intensity levels, averaging the meter at each.",
                           LinearitySettings, "linearity"),
+    "autolin": ModeSpec("autolin", "Auto linearity",
+                        "Start this, then start the microscope macro that steps the laser power. "
+                        "Steps are detected in the data and tagged afterwards.",
+                        AutoLinearitySettings, "autolinearity-raw", post_analysis=True),
 }
 
 

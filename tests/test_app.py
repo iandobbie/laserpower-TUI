@@ -122,3 +122,23 @@ async def test_unsent_wavelength_blocks_start(tmp_path):
         assert m.get_wavelength().set_nm == 561
         await pilot.click("#start")
         await wait_for(lambda: not app._acquiring and app._readings, timeout=30)
+
+
+async def test_auto_linearity_run_writes_raw_and_tagged(tmp_path):
+    app, m = make_app(tmp_path, speed=100)
+    async with app.run_test(size=(140, 60)) as pilot:
+        await wait_for(lambda: m.connected)
+        await pilot.pause(0.3)
+        app.query_one("#modes").active = "autolin"
+        await pilot.pause()
+        await pilot.click("#start")
+        await wait_for(lambda: not app._acquiring and app._auto is not None, timeout=40)
+        assert [p.level_pct for p in app._auto.plateaus][:3] == [0, 10, 20]
+        raw = list(tmp_path.glob("autolinearity-raw-*nm-*.csv"))
+        tagged = [f for f in tmp_path.glob("autolinearity-*nm-*.csv") if "-raw-" not in f.name]
+        assert len(raw) == 1 and len(tagged) == 1 and "partial" not in tagged[0].name
+        raw_rows = raw[0].read_text().splitlines()
+        assert len(raw_rows) == 13 + 370 and raw_rows[13].split(",")[4] == ""  # untagged raw
+        tag_rows = [r.split(",") for r in tagged[0].read_text().splitlines()[13:]]
+        assert {float(r[4]) for r in tag_rows} >= {0.0, 0.5, 1.0}
+        assert app.query_one("#autolin__dwell_s").value == "30"  # settings reset after run

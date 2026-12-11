@@ -43,6 +43,10 @@ class RunResult:
     completed: bool = False
     error: str | None = None  # None if completed or user-cancelled
     overruns: int = 0  # polls that returned a full chunk (possible dropped samples)
+    # 10 Hz samples (W) and start time of the most recent segment (kept for post-processing,
+    # e.g. auto linearity). The list may hold a few more samples than the segment needed.
+    last_samples: list[float] = field(default_factory=list)
+    last_start_epoch: float = 0.0
 
 
 def _noop(*_a, **_k):
@@ -121,6 +125,7 @@ class Acquisition:
         seg_epoch = clk.epoch()
         needed, step, navg = seg.samples_needed, seg.step_samples, seg.avg_samples
         samples: list[float] = []
+        self.result.last_samples, self.result.last_start_epoch = samples, seg_epoch
         next_reading = 0
         last_data = clk.now()
         next_poll = clk.now()

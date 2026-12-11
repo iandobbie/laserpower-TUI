@@ -67,8 +67,9 @@ class CsvRecorder:
 
     def add(self, r: Reading) -> None:
         i = self._info
+        set_point = "" if r.set_point != r.set_point else f"{r.set_point:g}"  # blank = untagged
         self._w.writerow([_ts(r.epoch), i.light_source, i.power_meter, i.location,
-                          f"{r.set_point:g}", f"{r.power_w * 1000:.6g}", f"{r.integration_s:g}"])
+                          set_point, f"{r.power_w * 1000:.6g}", f"{r.integration_s:g}"])
         self._fh.flush()
 
     def close(self, completed: bool) -> Path:

@@ -203,6 +203,7 @@ class SimulatedMeter(PowerMeter):
         self._rng = random.Random(seed)
         self._connect_delay = connect_delay_s
         self._level = 1.0
+        self._macro = None
         self._background = 2e-5  # stray light the meter sees until zeroed
         self._offset = 0.0
         self._wl = 488
@@ -213,6 +214,29 @@ class SimulatedMeter(PowerMeter):
     # -- simulation controls -------------------------------------------------
     def set_level(self, fraction: float) -> None:
         self._level = max(0.0, fraction)
+        self._macro = None
+
+    def run_macro(self, levels_fraction: list[float], dwell_s: float, delay_s: float = 5.0,
+                  overshoot: float = 0.05) -> None:
+        """Mimic a microscope macro: from ``delay_s`` from now, hold each level for ``dwell_s``.
+
+        A change overshoots by ``overshoot`` (fraction of the step) and settles in ~1.5 s.
+        """
+        self._macro = (self._clock.now() + delay_s, list(levels_fraction), dwell_s, overshoot)
+
+    def _level_at(self, t: float) -> float:
+        m = getattr(self, "_macro", None)
+        if m is None:
+            return self._level
+        t0, levels, dwell, over = m
+        if t < t0:
+            return levels[0]
+        k = min(int((t - t0) / dwell), len(levels) - 1)
+        lvl = levels[k]
+        if k > 0:
+            step = lvl - levels[k - 1]
+            lvl += over * step * math.exp(-((t - t0) - k * dwell) / 1.5)
+        return lvl
 
     def unplug(self) -> None:
         self.plugged = False
@@ -240,7 +264,7 @@ class SimulatedMeter(PowerMeter):
 
     def _sample(self, idx: int) -> float:
         t = self._t_ref + idx / SAMPLE_RATE_HZ
-        lvl = self._level
+        lvl = self._level_at(t)
         ideal = self._base * (lvl - 0.04 * lvl * lvl) / 0.96  # slight saturation at high level
         slow = 1 + 0.002 * math.sin(t / 37.0) + 0.01 * (t / 3600.0)  # wobble + 1 %/h drift
         laser = ideal * slow * (1 + self._rng.gauss(0, 0.003))

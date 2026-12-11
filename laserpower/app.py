@@ -19,6 +19,7 @@ from textual.widgets import (Button, Checkbox, Collapsible, Footer, Header, Inpu
                              ProgressBar, Static, TabbedContent, TabPane)
 from textual_plotext import PlotextPlot
 
+from .autolinearity import AutoResult, analyse
 from .acquisition import (POLL_INTERVAL_S, STALL_TIMEOUT_S, Acquisition, Reading,
                           linearity_stats, stability_stats)
 from .clock import Clock
@@ -115,6 +116,7 @@ class LaserPowerApp(App):
         self._acq: Acquisition | None = None
         self._readings: list[Reading] = []
         self._run_mode = "short"
+        self._auto: AutoResult | None = None
         self._wavelength: int | None = None
 
     # ---------------------------------------------------------------- layout
@@ -526,7 +528,9 @@ class LaserPowerApp(App):
         out_dir = self.query_one("#out-dir", Input).value.strip() or "data"
         log.info("run start: mode=%s settings=%s info=%s out_dir=%s", mode, settings, info, out_dir)
         self._run_mode = mode
+        self._run_settings = settings
         self._readings = []
+        self._auto = None
         self._acq = Acquisition(
             self.meter, plan, self.clock,
             on_live=lambda w: self._ui(self._show_live, w),
@@ -542,10 +546,10 @@ class LaserPowerApp(App):
         self.query_one("#status", Static).update(f"Starting {MODES[mode].title}…")
         self._draw_plot()
         self.query_one("#stats", Static).update("")
-        self._run_worker(mode, info, Path(out_dir))
+        self._run_worker(mode, info, Path(out_dir), settings)
 
     @work(thread=True, group="acq", exclusive=True)
-    def _run_worker(self, mode: str, info: RunInfo, out_dir: Path) -> None:
+    def _run_worker(self, mode: str, info: RunInfo, out_dir: Path, settings=None) -> None:
         acq = self._acq
         assert acq is not None
         try:
@@ -560,7 +564,23 @@ class LaserPowerApp(App):
             path = self._recorder.close(result.completed)
         except OSError:
             pass
-        self._ui(self._run_finished, result, path, None)
+        auto = tagged_path = auto_err = None
+        if MODES[mode].post_analysis:
+            if not result.completed:
+                auto_err = "Run did not complete: levels not tagged (raw data kept)"
+            else:
+                try:
+                    auto = analyse(result.last_samples, settings.levels(), settings.dwell_s,
+                                   settings.trim_before_s, settings.trim_after_s, settings.avg_s,
+                                   start_epoch=result.last_start_epoch)
+                    rec = CsvRecorder(out_dir, "autolinearity", info, result.last_start_epoch)
+                    for r in auto.readings:
+                        rec.add(r)
+                    tagged_path = rec.close(True)
+                except (ValueError, OSError) as e:
+                    log.error("auto linearity analysis failed: %s", e)
+                    auto_err = f"Could not tag levels: {e} (raw data kept)"
+        self._ui(self._run_finished, result, path, None, auto, tagged_path, auto_err)
 
     def _on_reading_thread(self, r: Reading) -> None:
         if self._recorder:
@@ -578,8 +598,11 @@ class LaserPowerApp(App):
         self.query_one("#continue", Button).styles.display = "none"
         label = f"level {seg.label} ({i + 1}/{n})" if n > 1 else "recording"
         self.query_one("#status", Static).update(f"Running {MODES[self._run_mode].title}: {label}")
-        if isinstance(self.meter, SimulatedMeter):
+        if isinstance(self.meter, SimulatedMeter) and seg.set_point == seg.set_point:
             self.meter.set_level(seg.set_point)
+        elif isinstance(self.meter, SimulatedMeter) and MODES[self._run_mode].post_analysis:
+            s = self._run_settings
+            self.meter.run_macro([lv / 100 for lv in s.levels()], s.dwell_s, delay_s=5.0)
 
     def _prompt(self, i: int, n: int, seg) -> None:
         self._set_banner(f"Set the laser to {seg.label}  (level {i + 1}/{n}), "
@@ -608,7 +631,13 @@ class LaserPowerApp(App):
         plt.clear_figure()
         plt.theme("dark")
         rs = self._readings
-        if self._run_mode == "linearity":
+        if self._run_mode == "autolin" and self._auto:
+            plt.title("Auto linearity (tagged)")
+            plt.xlabel("Laser level (%)")
+            plt.ylabel("Mean power (mW)")
+            plt.plot([p.level_pct for p in self._auto.plateaus if p.n_readings],
+                     [p.mean_w * 1e3 for p in self._auto.plateaus if p.n_readings], marker="dot")
+        elif self._run_mode == "linearity":
             st = linearity_stats(rs)
             plt.title("Linearity")
             plt.xlabel("Laser level (%)")
@@ -626,6 +655,29 @@ class LaserPowerApp(App):
 
     def _stats_table(self):
         rs = self._readings
+        if self._run_mode == "autolin":
+            a = self._auto
+            if not a:
+                return ""
+            t = Table(box=None, pad_edge=False, show_header=True)
+            for c in ("Level %", "Mean mW", "SD %", "n"):
+                t.add_column(c, justify="right")
+            for p in a.plateaus:
+                t.add_row(f"{p.level_pct:g}", f"{p.mean_w * 1e3:.4f}",
+                          f"{100 * p.sd_w / p.mean_w:.2f}" if p.mean_w > 1e-4 else "–",
+                          str(p.n_readings))
+            lines = []
+            top = max((p.mean_w for p in a.plateaus if p.n_readings), default=0.0)
+            if a.drift_w is not None:
+                lines.append(f"\n0 % start {format_power(a.zero_start_w)}, end "
+                             f"{format_power(a.zero_end_w)}\nChange {format_power(a.drift_w)}"
+                             + (f" ({100 * a.drift_w / top:+.3f} % of max)" if top else ""))
+            if a.r2 == a.r2:
+                lines.append(f"Linear fit R² = {a.r2:.5f}\nMax deviation = "
+                             f"{a.max_dev_pct:.2f} % of max")
+            if a.warnings:
+                lines.append(f"⚠ {len(a.warnings)} warning(s)")
+            return (t, Text("\n".join(lines)))
         if self._run_mode == "linearity":
             st = linearity_stats(rs)
             if not st:
@@ -660,7 +712,8 @@ class LaserPowerApp(App):
         content = self._stats_table()
         self.query_one("#stats", Static).update(Group(*content) if content else "")
 
-    def _run_finished(self, result, path, error: str | None) -> None:
+    def _run_finished(self, result, path, error: str | None, auto=None, tagged_path=None,
+                      auto_err: str | None = None) -> None:
         if error:
             log.error("run failed to start: %s", error)
         else:
@@ -692,6 +745,20 @@ class LaserPowerApp(App):
             if result.overruns:
                 self.notify(f"Meter queue overran {result.overruns}× — some samples may be "
                             f"missing", severity="warning", timeout=15)
+        if auto:
+            self._auto, self._readings = auto, auto.readings
+            log.info("auto linearity: %d plateaus, %d readings, zero start/end %s/%s W, "
+                     "warnings=%s, file=%s", len(auto.plateaus), len(auto.readings),
+                     auto.zero_start_w, auto.zero_end_w, auto.warnings, tagged_path)
+            st.update(f"Finished: {len(auto.readings)} tagged readings. Saved {tagged_path} "
+                      f"(raw: {path})")
+            self.notify(f"Levels tagged.\nSaved {tagged_path}")
+            for w in auto.warnings:
+                self.notify(w, severity="warning", timeout=20)
+            self._draw_plot()
+            self._draw_stats()
+        elif auto_err:
+            self.notify(auto_err, severity="warning", timeout=20)
         if RESET_AFTER_RUN:
             self._reset_defaults(self._run_mode)
         self._acq = None
