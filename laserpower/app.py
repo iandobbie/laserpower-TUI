@@ -80,6 +80,8 @@ class LaserPowerApp(App):
     .funit { width: 6; margin-left: 1; height: 1; }
     .estimate { margin: 0 0 1 0; color: $text-muted; }
     #modes TabPane { padding: 1 1 0 1; }
+    #modes Tab { border-left: solid grey; padding: 0 2; }
+    #modes Tab:first-child { border-left: none; }
     Collapsible { margin-bottom: 1; }
     Checkbox { height: 1; border: none; padding: 0; }
     ProgressBar { width: 1fr; }
