@@ -26,7 +26,10 @@ on more systems.
   across many wavelengths in one sitting with no manual intervention.
 
   Discussed this with Julio, I think this is likely to be too system
-  specific so probably not worht implmenting. 
+  specific so probably not worht implmenting.
+
+  Can do some automation on Nikon with Macros. Seems to work for
+  linarity which reduces interaction a lot
 
 - Investigate automated upload of data to OMERO-metrics once data
   collection is complete.
@@ -34,3 +37,28 @@ on more systems.
 - Support other laser meters. Current system supports Coherent
   FieldMaxII and thorlabs at least the PM100A but hopefully other
   thorlab meters too.
+
+
+Sequence for install
+
+make sure you have python and git
+
+create a venv
+python -m venv venv
+
+Activate venv
+venv\Scripts\activate
+
+Git clone pyFailedmaxII (if required) and install
+git clone https://github.com/jscman/pyFieldMaxII.git
+cd pyFiedMaxII
+python -m pip install -e .
+
+
+git clone laserpower-TUI
+git clone git@github.com:iandobbie/laserpower-TUI.git
+cd laserpower-TUI
+python -m pip install -e .
+
+
+
