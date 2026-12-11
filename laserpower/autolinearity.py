@@ -43,6 +43,9 @@ class AutoResult:
     plateaus: list[Plateau]
     readings: list[Reading]
     warnings: list[str] = field(default_factory=list)
+    # Warnings that mean the recording does not match the expected levels (sequence mode
+    # treats these as the macro and meter being out of step).
+    problems: list[str] = field(default_factory=list)
     zero_start_w: float | None = None
     zero_end_w: float | None = None
     r2: float = float("nan")
@@ -124,6 +127,7 @@ def analyse(samples: list[float], levels_pct: list[float], dwell_s: float,
         edges.append(_refine(samples, cb * per_bin, 2 * per_bin, max(1, per_bin // 2)))
     edges.append(len(samples))
     warnings: list[str] = []
+    problems: list[str] = []
 
     before_n = int(round(trim_before_s / sample_period_s))  # discarded before each change
     after_n = int(round(trim_after_s / sample_period_s))  # discarded after each change
@@ -148,6 +152,7 @@ def analyse(samples: list[float], levels_pct: list[float], dwell_s: float,
             p.mean_w, p.sd_w, p.n_readings = _mean(vals), _sd(vals), len(vals)
         else:
             warnings.append(f"Level {lvl:g}%: no data left after trimming")
+            problems.append(warnings[-1])
         plateaus.append(p)
 
     # --- sanity checks -----------------------------------------------------------------------
@@ -156,6 +161,7 @@ def analyse(samples: list[float], levels_pct: list[float], dwell_s: float,
         if 0 < idx < k - 1 and abs(p.end_s - p.start_s - dwell_s) > 0.25 * dwell_s:
             warnings.append(f"Level {p.level_pct:g}% lasted {p.end_s - p.start_s:.0f} s "
                             f"(expected ~{dwell_s:g} s)")
+            problems.append(warnings[-1])
         if idx and p.n_readings and plateaus[idx - 1].n_readings:
             prev = plateaus[idx - 1]
             noise = max(p.sd_w, prev.sd_w, 1e-12)
@@ -163,12 +169,13 @@ def analyse(samples: list[float], levels_pct: list[float], dwell_s: float,
             if (p.level_pct > prev.level_pct) != (step > 0) or abs(step) < 5 * noise:
                 warnings.append(f"No clear step between {prev.level_pct:g}% and "
                                 f"{p.level_pct:g}% (change {step * 1e3:+.4g} mW)")
+                problems.append(warnings[-1])
         if p.level_pct == 0 and p.n_readings and top and p.mean_w > 0.02 * top:
             warnings.append(f"0% level reads {p.mean_w * 1e3:.4g} mW "
                             f"({100 * p.mean_w / top:.1f}% of max): background or sync problem?")
 
     zeros = [p for p in plateaus if p.level_pct == 0 and p.n_readings]
-    res = AutoResult(plateaus, readings, warnings)
+    res = AutoResult(plateaus, readings, warnings, problems)
     if len(zeros) >= 2:
         res.zero_start_w, res.zero_end_w = zeros[0].mean_w, zeros[-1].mean_w
     pts = [p for p in plateaus if p.n_readings]

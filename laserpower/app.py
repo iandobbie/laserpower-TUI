@@ -24,6 +24,7 @@ from .acquisition import (POLL_INTERVAL_S, STALL_TIMEOUT_S, Acquisition, Reading
                           linearity_stats, stability_stats)
 from .clock import Clock
 from .meter import MeterError, PowerMeter, SimulatedMeter
+from .sequence import BlockResult, SequenceConfig, SequenceRun
 from .settings import MODES, parse_settings, plan_duration_s, plan_readings
 from .storage import CsvRecorder, RunInfo, computer_name
 
@@ -104,9 +105,17 @@ class LaserPowerApp(App):
     ]
 
     def __init__(self, meter: PowerMeter, clock: Clock | None = None,
-                 output_dir: str | Path = "data", log_path: Path | None = None) -> None:
+                 output_dir: str | Path = "data", log_path: Path | None = None,
+                 sequence: SequenceConfig | None = None,
+                 sequence_error: str | None = None) -> None:
         super().__init__()
         self.log_path = log_path
+        self.sequence = sequence
+        self.sequence_error = sequence_error
+        self._seq: SequenceRun | None = None
+        self._seq_blocks: list[BlockResult] = []
+        self._seq_sections: list[tuple[float, int]] = []
+        self._seq_current = -1
         self._meter_name_default = meter.name.split(" ")[0]
         self.meter = meter
         self.clock = clock or Clock()
@@ -159,6 +168,10 @@ class LaserPowerApp(App):
                                                     classes="finput")
                                         yield Label(md["unit"], classes="funit")
                             yield Static("", id=f"{key}__estimate", classes="estimate")
+                    if self.sequence:
+                        with TabPane("Sequence", id="sequence"):
+                            yield Static(self._sequence_text(), id="sequence__info",
+                                         classes="estimate")
                 with Collapsible(title="Output & run info", collapsed=True):
                     with Horizontal(classes="frow"):
                         yield Label("Light source name (blank = wavelength)", classes="flabel")
@@ -187,7 +200,28 @@ class LaserPowerApp(App):
         yield Footer()
 
     # ----------------------------------------------------------------- start
+    def _sequence_text(self) -> Text:
+        cfg = self.sequence
+        assert cfg is not None
+        t = Text()
+        t.append("Runs the whole macro-driven list of lasers for this computer. ", style="")
+        t.append("Zero the meter first (laser blocked), press Start, then start the "
+                 f"macro{f' “{cfg.macro}”' if cfg.macro else ''}.\n"
+                 "The meter wavelength is switched at each drop to 0 %. If the macro and this list "
+                 "get out of step the sequence stops.\n\n")
+        for n, lz in enumerate(cfg.lasers, 1):
+            what = (f"linearity {lz.step_pct:g} % steps × {lz.dwell_s:g} s" if lz.kind == "linearity"
+                    else f"stability {lz.set_point_pct:g} % for {lz.duration_s:g} s")
+            t.append(f"  {n}. {lz.wavelength_nm} nm  {what}\n")
+        t.append(f"\n{len(cfg.lasers)} lasers · about {format_hms(cfg.expected_total_s)} "
+                 f"(0 % lead-in {cfg.dark_dwell_s:g} s per laser)", style="dim")
+        return t
+
     def on_mount(self) -> None:
+        if self.sequence_error:
+            log.error("sequence config: %s", self.sequence_error)
+            self.notify(f"Sequence config ignored: {self.sequence_error}", severity="error",
+                        timeout=30)
         self.sub_title = computer_name() + (
             " · simulated meter" if isinstance(self.meter, SimulatedMeter) else "")
         self.run_worker(self._monitor_loop, thread=True, group="monitor", exclusive=True)
@@ -201,6 +235,8 @@ class LaserPowerApp(App):
         self._quit.set()
         if self._acq:
             self._acq.stop()
+        if self._seq:
+            self._seq.stop()
 
     def _handle_exception(self, error: Exception) -> None:
         log.critical("unhandled exception in app", exc_info=error)
@@ -389,6 +425,8 @@ class LaserPowerApp(App):
             self._update_estimate(ev.checkbox.id.split("__")[0])
 
     def _reset_defaults(self, mode: str) -> None:
+        if mode not in MODES:
+            return
         d = MODES[mode].settings_cls()
         for f in fields(d):
             w = self.query_one(f"#{_wid(mode, f.name)}")
@@ -510,12 +548,15 @@ class LaserPowerApp(App):
         if not self.meter.connected:
             self.notify("Meter is not connected — press Reconnect (Ctrl+R)", severity="error")
             return
+        mode = self._mode()
+        if mode == "sequence":
+            self._start_sequence()
+            return
         if self._wavelength_pending():
             self.notify("The wavelength in the box has not been sent to the meter. "
                         "Press Set (or Enter in the box) first.", severity="error", timeout=10)
             self.query_one("#set-wl", Button).focus()
             return
-        mode = self._mode()
         try:
             settings = self._read_settings(mode)
             plan = settings.to_plan()
@@ -584,13 +625,130 @@ class LaserPowerApp(App):
                     auto_err = f"Could not tag levels: {e} (raw data kept)"
         self._ui(self._run_finished, result, path, None, auto, tagged_path, auto_err)
 
+    # --- sequence runs
+    def _start_sequence(self) -> None:
+        cfg = self.sequence
+        assert cfg is not None
+        meter_name = (self.query_one("#meter-name", Input).value.strip()
+                      or self.meter.name.split(" ")[0])
+        location = self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL"
+        note = self.query_one("#note", Input).value.strip()
+        out_dir = Path(self.query_one("#out-dir", Input).value.strip() or "data")
+        comp = computer_name()
+
+        def info_for(lz) -> RunInfo:
+            return RunInfo(str(lz.wavelength_nm), meter_name, location, lz.wavelength_nm, comp, note)
+
+        log.info("sequence start: system=%s lasers=%s out_dir=%s", cfg.system,
+                 [lz.wavelength_nm for lz in cfg.lasers], out_dir)
+        self._run_mode = "sequence"
+        self._readings, self._auto = [], None
+        self._seq_blocks, self._seq_sections, self._seq_current = [], [], 0
+        self._seq = SequenceRun(
+            self.meter, cfg, self.clock, out_dir, info_for,
+            on_live=lambda w: self._ui(self._show_live, w),
+            on_reading=lambda r: self._ui(self._reading, r),
+            on_progress=lambda d, t: self._ui(self._progress, d, t),
+            on_status=lambda text: self._ui(self._seq_status, text),
+            on_block=lambda b: self._ui(self._seq_block_done, b),
+            on_wavelength=lambda nm: self._ui(self._wavelength_from_run, nm),
+            on_section=lambda t, nm: self._ui(self._seq_section, t, nm),
+        )
+        self._set_running(True)
+        self.query_one("#progress", ProgressBar).update(progress=0)
+        self._set_banner("")
+        self.query_one("#status", Static).update("Starting sequence…")
+        self._draw_plot()
+        self._draw_stats()
+        if isinstance(self.meter, SimulatedMeter):  # stand in for the microscope macro
+            steps = []
+            for lz in cfg.lasers:
+                steps.append((0.0, cfg.dark_dwell_s))
+                steps += [(p / 100, lz.dwell_s if lz.kind == "linearity" else lz.duration_s)
+                          for p in lz.levels_pct()]
+            steps.append((0.0, cfg.dark_dwell_s))
+            self.meter.run_script(steps, delay_s=5.0)
+        self._sequence_worker()
+
+    @work(thread=True, group="acq", exclusive=True)
+    def _sequence_worker(self) -> None:
+        run = self._seq
+        assert run is not None
+        try:
+            result = run.run()
+        except Exception as e:  # keep the UI usable whatever happens
+            log.exception("sequence crashed")
+            result = run.result
+            result.error, result.completed = f"Internal error: {e}", False
+        self._ui(self._sequence_finished, result)
+
+    def _seq_status(self, text: str) -> None:
+        self.query_one("#status", Static).update(f"Sequence: {text}")
+        for k, lz in enumerate(self.sequence.lasers):  # type: ignore[union-attr]
+            if text.startswith(lz.title):
+                self._seq_current = k
+        self._draw_stats()
+
+    def _seq_section(self, t_s: float, nm: int) -> None:
+        self._seq_sections.append((t_s, nm))
+        self._draw_plot()
+
+    def _wavelength_from_run(self, nm: int) -> None:
+        self._wavelength = nm
+        self.query_one("#wavelength", Input).value = str(nm)
+        self._refresh_wl_state()
+
+    def _seq_block_done(self, blk: BlockResult) -> None:
+        self._seq_blocks = [b for b in self._seq_blocks if b.index != blk.index] + [blk]
+        self._draw_stats()
+
+    def _sequence_finished(self, res) -> None:
+        log.info("sequence end: completed=%s error=%s lasers saved=%d", res.completed, res.error,
+                 sum(1 for b in res.blocks if b.path))
+        self._set_running(False)
+        self._seq_blocks = list(res.blocks)
+        saved = [b for b in res.blocks if b.path]
+        where = f"{len(saved)} file(s) saved" + (f" in {saved[0].path.parent}" if saved else "")
+        st = self.query_one("#status", Static)
+        bar = self.query_one("#progress", ProgressBar)
+        if res.completed:
+            bar.update(progress=100)
+            st.update(f"Sequence finished: {where}.")
+            self._set_banner("")
+            self.notify(f"Sequence complete. {where}.", timeout=15)
+            for b in res.blocks:
+                for w in (b.auto.warnings if b.auto else []):
+                    self.notify(f"{b.laser.title}: {w}", severity="warning", timeout=20)
+        elif res.out_of_step:
+            msg = (f"SEQUENCE STOPPED: {res.error}\nThe meter and the macro are probably out "
+                   f"of step; readings after this point would be wrong. {where}.")
+            self._set_banner(msg, prompt=True)
+            st.update("Sequence stopped: macro and meter out of step")
+            self.notify(msg, severity="error", timeout=60)
+        elif res.error:
+            st.update(f"Meter error: {res.error}. {where}.")
+            self.notify(f"Meter error: {res.error}", severity="error", timeout=30)
+            self._connection_lost(res.error)
+        else:
+            st.update(f"Sequence stopped by user. {where}.")
+            self.notify(f"Sequence stopped. {where}.", severity="warning")
+        if res.overruns:
+            self.notify(f"Meter queue overran {res.overruns}× — some samples may be missing",
+                        severity="warning", timeout=15)
+        self._seq = None
+        self._seq_current = -1
+        self._draw_stats()
+
     def _on_reading_thread(self, r: Reading) -> None:
         if self._recorder:
             self._recorder.add(r)
         self._ui(self._reading, r)
 
     def action_stop(self) -> None:
-        if self._acq and self._acquiring:
+        if self._seq and self._acquiring:
+            self._seq.stop()
+            self.query_one("#status", Static).update("Stopping…")
+        elif self._acq and self._acquiring:
             self._acq.stop()
             self.query_one("#status", Static).update("Stopping…")
 
@@ -639,6 +797,17 @@ class LaserPowerApp(App):
             plt.ylabel("Mean power (mW)")
             plt.plot([p.level_pct for p in self._auto.plateaus if p.n_readings],
                      [p.mean_w * 1e3 for p in self._auto.plateaus if p.n_readings], marker="dot")
+        elif self._run_mode == "sequence":
+            plt.title("Sequence: power vs time (labels = meter wavelength)")
+            plt.xlabel("Time (s)")
+            plt.ylabel("Power (mW)")
+            if rs:
+                ys = [r.power_w * 1e3 for r in rs]
+                plt.plot([r.t_s for r in rs], ys, marker="braille")
+                top = max(ys)
+                for t_s, nm in self._seq_sections:
+                    plt.vline(t_s, "gray")
+                    plt.text(f" {nm}", t_s, top, color="yellow", alignment="left")
         elif self._run_mode == "linearity":
             st = linearity_stats(rs)
             plt.title("Linearity")
@@ -657,6 +826,31 @@ class LaserPowerApp(App):
 
     def _stats_table(self):
         rs = self._readings
+        if self._run_mode == "sequence" and self.sequence:
+            t = Table(box=None, pad_edge=False, show_header=True)
+            for c in ("nm", "", "Result", "Dark µW"):
+                t.add_column(c, justify="right" if c != "" else "left")
+            by_idx = {b.index: b for b in self._seq_blocks}
+            for k, lz in enumerate(self.sequence.lasers):
+                b = by_idx.get(k)
+                if b and b.error:
+                    mark, res, dark = "✗", "rejected", ""
+                elif b and b.auto:
+                    a = b.auto
+                    mark = "✓"
+                    dark = f"{a.plateaus[0].mean_w * 1e6:.2f}" if a.plateaus[0].n_readings else ""
+                    if lz.kind == "linearity":
+                        res = f"R² {a.r2:.4f}" if a.r2 == a.r2 else "–"
+                    else:
+                        p = a.plateaus[1]
+                        res = (f"{format_power(p.mean_w)} ±{100 * p.sd_w / p.mean_w:.2f}%"
+                               if p.n_readings and p.mean_w else "–")
+                elif k == self._seq_current and self._acquiring:
+                    mark, res, dark = "▶", "running", ""
+                else:
+                    mark, res, dark = "·", "", ""
+                t.add_row(str(lz.wavelength_nm), mark, res, dark)
+            return (t,)
         if self._run_mode == "autolin":
             a = self._auto
             if not a:

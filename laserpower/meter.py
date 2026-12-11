@@ -209,6 +209,7 @@ class SimulatedMeter(PowerMeter):
         self._background = 2e-5  # stray light the meter sees until zeroed
         self._offset = 0.0
         self._wl = 488
+        self.wl_log: list[tuple[float, int]] = []  # (experiment time, nm) of each change
         self.plugged = True
         self._t_ref = 0.0
         self._consumed = 0
@@ -224,20 +225,27 @@ class SimulatedMeter(PowerMeter):
 
         A change overshoots by ``overshoot`` (fraction of the step) and settles in ~1.5 s.
         """
-        self._macro = (self._clock.now() + delay_s, list(levels_fraction), dwell_s, overshoot)
+        self.run_script([(lv, dwell_s) for lv in levels_fraction], delay_s, overshoot)
+
+    def run_script(self, steps: list[tuple[float, float]], delay_s: float = 5.0,
+                   overshoot: float = 0.05) -> None:
+        """Like :meth:`run_macro` with a ``(level_fraction, duration_s)`` pair per step."""
+        self._macro = (self._clock.now() + delay_s, list(steps), overshoot)
 
     def _level_at(self, t: float) -> float:
         m = getattr(self, "_macro", None)
         if m is None:
             return self._level
-        t0, levels, dwell, over = m
+        t0, steps, over = m
         if t < t0:
-            return levels[0]
-        k = min(int((t - t0) / dwell), len(levels) - 1)
-        lvl = levels[k]
+            return steps[0][0]
+        k, start = 0, t0
+        while k < len(steps) - 1 and t >= start + steps[k][1]:
+            start += steps[k][1]
+            k += 1
+        lvl = steps[k][0]
         if k > 0:
-            step = lvl - levels[k - 1]
-            lvl += over * step * math.exp(-((t - t0) - k * dwell) / 1.5)
+            lvl += over * (lvl - steps[k - 1][0]) * math.exp(-(t - start) / 1.5)
         return lvl
 
     def unplug(self) -> None:
@@ -304,6 +312,7 @@ class SimulatedMeter(PowerMeter):
 
     def set_wavelength(self, nm: int) -> WavelengthInfo:
         self._wl = min(11000, max(190, int(nm)))
+        self.wl_log.append((self._clock.now(), self._wl))
         return self.get_wavelength()
 
 

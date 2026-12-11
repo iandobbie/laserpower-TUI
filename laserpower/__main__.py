@@ -20,12 +20,30 @@ def main() -> None:
                                       "attached (default: first one found)")
     p.add_argument("--log-dir", default="logs", help="where the date-stamped log file is written")
     p.add_argument("--output-dir", default="data", help="where CSV files are written")
+    p.add_argument("--config", default="sequences.toml",
+                   help="sequence config file (default: sequences.toml in the current folder, "
+                        "used only if it has a section for this computer)")
+    p.add_argument("--system", help="use the config section with this name instead of this "
+                                    "computer's name (e.g. to try a sequence in simulation)")
     a = p.parse_args()
 
     from .app import LaserPowerApp
     from .logs import setup_logging
 
     log_path = setup_logging(a.log_dir)
+
+    import os
+    from .sequence import ConfigError, load_sequence
+    from .storage import computer_name
+
+    sequence = sequence_error = None
+    if os.path.exists(a.config):
+        try:
+            sequence = load_sequence(a.config, a.system or computer_name())
+        except ConfigError as e:
+            sequence_error = str(e)
+    elif a.system:
+        sequence_error = f"config file {a.config} not found"
 
     if a.simulate:
         clock = Clock(a.sim_speed)
@@ -37,7 +55,7 @@ def main() -> None:
             meter = ThorlabsMeter(a.dll, a.resource)
         else:
             meter = FieldMaxMeter(a.dll)
-    LaserPowerApp(meter, clock, a.output_dir, log_path).run()
+    LaserPowerApp(meter, clock, a.output_dir, log_path, sequence, sequence_error).run()
 
 
 if __name__ == "__main__":
