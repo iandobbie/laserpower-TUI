@@ -89,18 +89,28 @@ async def test_bad_settings_blocked(tmp_path):
         assert not app._acquiring
 
 
+async def collect(m, n=8):
+    """Samples read directly from the meter (the app's idle monitor takes some of them too)."""
+    got = []
+    for _ in range(n * 10):
+        got += m.read()
+        if len(got) >= n:
+            break
+        await asyncio.sleep(0.1)
+    return got
+
+
 async def test_zero_removes_background(tmp_path):
     app, m = make_app(tmp_path, speed=1)
     async with app.run_test(size=(140, 60)) as pilot:
         await wait_for(lambda: m.connected)
         m.set_level(0.0)
         await pilot.pause(0.5)
-        m.drain(); await asyncio.sleep(0.5)
-        assert max(m.read()) > 1e-5  # background visible
+        assert max(await collect(m)) > 1e-5  # background visible
         await pilot.click("#zero")
         await wait_for(lambda: not app._zeroing and not app.query_one("#zero").disabled)
-        await asyncio.sleep(0.5)
-        assert abs(sum(m.read())) / 5 < 1e-5
+        got = await collect(m)
+        assert abs(sum(got)) / len(got) < 1e-5
 
 
 async def test_unsent_wavelength_blocks_start(tmp_path):
