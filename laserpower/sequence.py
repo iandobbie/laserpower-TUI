@@ -85,6 +85,12 @@ class SequenceConfig:
     trim_after_s: float = 2.5
     avg_s: float = 1.0
     closing_zero: bool = True
+    name: str = ""  # sequence name within the computer's section ("" for the single layout)
+    description: str = ""
+
+    @property
+    def label(self) -> str:
+        return f"{self.system}/{self.name}" if self.name else self.system
 
     @property
     def expected_total_s(self) -> float:
@@ -93,14 +99,14 @@ class SequenceConfig:
 
     def validate(self) -> None:
         if not self.lasers:
-            raise ConfigError(f"[{self.system}]: no lasers listed")
+            raise ConfigError(f"[{self.label}]: no lasers listed")
         if self.dark_dwell_s < self.trim_before_s + self.trim_after_s + 3:
-            raise ConfigError(f"[{self.system}] dark_dwell_s ({self.dark_dwell_s:g}) must exceed "
+            raise ConfigError(f"[{self.label}] dark_dwell_s ({self.dark_dwell_s:g}) must exceed "
                               f"the trim times by at least 3 s")
         if not self.slack_s > 0:
-            raise ConfigError(f"[{self.system}] slack_s must be > 0")
+            raise ConfigError(f"[{self.label}] slack_s must be > 0")
         for lz in self.lasers:
-            where = f"[{self.system}] laser {lz.wavelength_nm} nm"
+            where = f"[{self.label}] laser {lz.wavelength_nm} nm"
             if lz.kind not in ("linearity", "stability"):
                 raise ConfigError(f"{where}: type must be 'linearity' or 'stability'")
             if lz.wavelength_nm <= 0:
@@ -117,8 +123,10 @@ class SequenceConfig:
                 raise ConfigError(f"{where}: needs set_point_pct in (0, 100] and duration_s >= 10")
 
 
-_TOP_KEYS = {"macro", "dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s",
-             "trim_after_s", "avg_s", "closing_zero", "laser"}
+_SETTING_KEYS = {"macro", "dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s",
+                 "trim_after_s", "avg_s", "closing_zero"}
+_NUM_KEYS = ("dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s", "trim_after_s",
+             "avg_s")
 _LASER_KEYS = {"wavelength_nm", "type", "step_pct", "dwell_s", "duration_s", "set_point_pct"}
 
 
@@ -148,38 +156,74 @@ def available_systems(path: str | Path) -> list[str]:
     return [k for k, v in _load_toml(Path(path)).items() if isinstance(v, dict)]
 
 
-def load_sequence(path: str | Path, system: str) -> SequenceConfig | None:
-    """The sequence for ``system`` (computer name, case-insensitive) or None if there is none.
-
-    Raises :class:`ConfigError` if the file or the matching section is invalid.
-    """
-    data = _load_toml(Path(path))
-    key = next((k for k in data if isinstance(data[k], dict) and _norm(k) == _norm(system)), None)
-    if key is None:
-        return None
-    sec = data[key]
-    unknown = set(sec) - _TOP_KEYS
-    if unknown:
-        raise ConfigError(f"[{key}]: unknown setting(s) {', '.join(sorted(unknown))}")
+def _build(system: str, name: str, shared: dict, own: dict, lasers_raw: list) -> SequenceConfig:
+    where = f"[{system}]" + (f" sequence '{name}'" if name else "")
+    bad = set(own) - _SETTING_KEYS - {"description", "laser"}
+    if bad:
+        raise ConfigError(f"{where}: unknown setting(s) {', '.join(sorted(bad))}")
     lasers = []
-    for i, raw in enumerate(sec.get("laser", []), 1):
+    for i, raw in enumerate(lasers_raw, 1):
         bad = set(raw) - _LASER_KEYS
         if bad:
-            raise ConfigError(f"[{key}] laser #{i}: unknown setting(s) {', '.join(sorted(bad))}")
+            raise ConfigError(f"{where} laser #{i}: unknown setting(s) {', '.join(sorted(bad))}")
         if "wavelength_nm" not in raw:
-            raise ConfigError(f"[{key}] laser #{i}: wavelength_nm is required")
+            raise ConfigError(f"{where} laser #{i}: wavelength_nm is required")
         try:
             kw = {k: float(v) for k, v in raw.items() if k not in ("type", "wavelength_nm")}
             lasers.append(LaserStep(int(raw["wavelength_nm"]), str(raw.get("type", "linearity")),
                                     **kw))
         except (TypeError, ValueError) as e:
-            raise ConfigError(f"[{key}] laser #{i}: {e}") from None
-    simple = {k: float(sec[k]) for k in ("dark_dwell_s", "slack_s", "start_timeout_s",
-                                         "trim_before_s", "trim_after_s", "avg_s") if k in sec}
-    cfg = SequenceConfig(key, tuple(lasers), str(sec.get("macro", "")),
-                         closing_zero=bool(sec.get("closing_zero", True)), **simple)
+            raise ConfigError(f"{where} laser #{i}: {e}") from None
+    merged = {**{k: v for k, v in shared.items() if k in _SETTING_KEYS},
+              **{k: v for k, v in own.items() if k in _SETTING_KEYS}}
+    try:
+        simple = {k: float(merged[k]) for k in _NUM_KEYS if k in merged}
+    except (TypeError, ValueError) as e:
+        raise ConfigError(f"{where}: {e}") from None
+    cfg = SequenceConfig(system, tuple(lasers), str(merged.get("macro", "")),
+                         closing_zero=bool(merged.get("closing_zero", True)), name=name,
+                         description=str(own.get("description", "")), **simple)
     cfg.validate()
     return cfg
+
+
+def load_sequences(path: str | Path, system: str) -> list[SequenceConfig]:
+    """All sequences for ``system`` (computer name, case-insensitive), in file order.
+
+    Returns an empty list if the file has no section for this computer. Raises
+    :class:`ConfigError` if the file or the matching section is invalid.
+
+    Two layouts are accepted. Several named sequences, with settings in the computer's section
+    shared by all of them and optionally overridden in each::
+
+        [PC]
+        slack_s = 10
+        [PC.sequence.full]
+        description = "everything"
+        [[PC.sequence.full.laser]]
+        wavelength_nm = 488
+
+    or, for a computer with only one, laser lists directly under the computer's section.
+    """
+    data = _load_toml(Path(path))
+    key = next((k for k in data if isinstance(data[k], dict) and _norm(k) == _norm(system)), None)
+    if key is None:
+        return []
+    sec = data[key]
+    unknown = set(sec) - _SETTING_KEYS - {"laser", "sequence"}
+    if unknown:
+        raise ConfigError(f"[{key}]: unknown setting(s) {', '.join(sorted(unknown))}")
+    seqs = sec.get("sequence", {})
+    if not isinstance(seqs, dict):
+        raise ConfigError(f"[{key}]: 'sequence' must be a table, e.g. [{key}.sequence.full]")
+    if "laser" in sec and seqs:
+        raise ConfigError(f"[{key}]: use either [[{key}.laser]] or named [{key}.sequence.NAME] "
+                          f"sections, not both")
+    if "laser" in sec:
+        return [_build(key, "", sec, {}, sec["laser"])]
+    if not seqs:
+        raise ConfigError(f"[{key}]: no lasers or sequences listed")
+    return [_build(key, name, sec, body, body.get("laser", [])) for name, body in seqs.items()]
 
 
 # -- analysis of one laser's block ----------------------------------------------------------

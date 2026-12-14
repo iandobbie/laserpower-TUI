@@ -10,9 +10,13 @@
 #
 # Before pressing Start in laserpower: zero the meter (laser blocked). Then press Start, then
 # start the macro. Zeroing is not part of the sequence.
+#
+# A computer can have several named sequences ([PC.sequence.NAME]); choose one in the Sequence
+# tab. Settings in the computer's own section are shared by all of them, and any sequence can
+# override them. Edit this file while laserpower is running and press "Reload sequences" (Ctrl+L)
+# on the Sequence tab to pick up the changes; if the file has an error the old sequences are kept.
 
 [IIC-NIKON-ECL]
-macro = "Laser power sequence"   # name of the matching macro on this microscope (shown before Start)
 dark_dwell_s = 10                # the macro holds 0 % for this long before each line and at the end
 slack_s = 10                     # timing tolerance; must be less than any linearity dwell_s
 start_timeout_s = 600            # how long laserpower waits for the macro to begin
@@ -20,50 +24,100 @@ trim_before_s = 2.5              # discarded before each power change
 trim_after_s = 2.5               # discarded after each power change
 avg_s = 1.0                      # one reading per this many seconds
 
-# Order matters: this is the order the macro runs the lines. The dichroic move is only done once,
-# hence 440 and 514 at the end.
-#
 # type = "linearity" (default): levels step_pct, 2*step_pct ... 100 %, each held for dwell_s.
 # type = "stability":           one level (set_point_pct, default 100) held for duration_s.
+#
+# Order matters: this is the order the macro runs the lines. The dichroic move is only done once,
+# hence 440 and 514 at the end.
 
-[[IIC-NIKON-ECL.laser]]
+[IIC-NIKON-ECL.sequence.full]
+description = "All seven lasers, linearity in 10 % steps of 30 s (about 36 min)."
+macro = "Laser power sequence - full"
+
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 405
 type = "linearity"
 step_pct = 10
 dwell_s = 30
 
-[[IIC-NIKON-ECL.laser]]
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 488
 type = "linearity"
 step_pct = 10
 dwell_s = 30
 
-[[IIC-NIKON-ECL.laser]]
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 577
 type = "linearity"
 step_pct = 10
 dwell_s = 30
 
-[[IIC-NIKON-ECL.laser]]
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 640
 type = "linearity"
 step_pct = 10
 dwell_s = 30
 
-[[IIC-NIKON-ECL.laser]]
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 750
 type = "linearity"
 step_pct = 10
 dwell_s = 30
 
-[[IIC-NIKON-ECL.laser]]
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 440
 type = "linearity"
 step_pct = 10
 dwell_s = 30
 
-[[IIC-NIKON-ECL.laser]]
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 514
 type = "linearity"
 step_pct = 10
 dwell_s = 30
+
+[IIC-NIKON-ECL.sequence.quick]
+description = "Short linearity check, same lasers and order: 20 % steps of 15 s (about 10 min)."
+macro = "Laser power sequence - quick"
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 405
+type = "linearity"
+step_pct = 20
+dwell_s = 15
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 488
+type = "linearity"
+step_pct = 20
+dwell_s = 15
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 577
+type = "linearity"
+step_pct = 20
+dwell_s = 15
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 640
+type = "linearity"
+step_pct = 20
+dwell_s = 15
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 750
+type = "linearity"
+step_pct = 20
+dwell_s = 15
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 440
+type = "linearity"
+step_pct = 20
+dwell_s = 15
+
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 514
+type = "linearity"
+step_pct = 20
+dwell_s = 15

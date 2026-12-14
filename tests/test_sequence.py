@@ -6,7 +6,7 @@ import pytest
 from laserpower.clock import VirtualClock
 from laserpower.meter import SimulatedMeter
 from laserpower.sequence import (ConfigError, LaserStep, SequenceConfig, SequenceRun,
-                                 load_sequence)
+                                 load_sequences)
 from laserpower.storage import RunInfo
 
 
@@ -91,7 +91,7 @@ def test_extra_light_after_last_line(tmp_path):
     assert res.out_of_step and "more steps" in res.error
 
 
-def test_config_file(tmp_path):
+def test_config_file_single_layout(tmp_path):
     f = tmp_path / "s.toml"
     f.write_text(textwrap.dedent("""
         [My-PC]
@@ -103,10 +103,40 @@ def test_config_file(tmp_path):
         type = "stability"
         duration_s = 120
     """))
-    cfg = load_sequence(f, "my-pc")
+    (cfg,) = load_sequences(f, "my-pc")
     assert [l.wavelength_nm for l in cfg.lasers] == [488, 561]
     assert cfg.lasers[1].kind == "stability" and cfg.lasers[0].levels_pct()[-1] == 100
-    assert load_sequence(f, "other") is None
+    assert load_sequences(f, "other") == []
     f.write_text("[My-PC]\nbogus = 1\n")
     with pytest.raises(ConfigError, match="unknown"):
-        load_sequence(f, "My-PC")
+        load_sequences(f, "My-PC")
+
+
+def test_config_file_named_sequences_share_and_override_settings(tmp_path):
+    f = tmp_path / "s.toml"
+    f.write_text(textwrap.dedent("""
+        [PC]
+        macro = "shared"
+        dark_dwell_s = 12
+        [PC.sequence.full]
+        description = "all"
+        [[PC.sequence.full.laser]]
+        wavelength_nm = 405
+        [[PC.sequence.full.laser]]
+        wavelength_nm = 488
+        [PC.sequence.quick]
+        macro = "quick macro"
+        [[PC.sequence.quick.laser]]
+        wavelength_nm = 405
+        step_pct = 25
+        dwell_s = 15
+    """))
+    full, quick = load_sequences(f, "PC")
+    assert (full.name, quick.name) == ("full", "quick")
+    assert full.macro == "shared" and quick.macro == "quick macro"
+    assert full.dark_dwell_s == quick.dark_dwell_s == 12
+    assert full.description == "all" and len(full.lasers) == 2
+    assert quick.expected_total_s == pytest.approx(12 + 4 * 15 + 12)
+    f.write_text(f.read_text() + "\n[[PC.laser]]\nwavelength_nm = 1\n")
+    with pytest.raises(ConfigError, match="not both"):
+        load_sequences(f, "PC")

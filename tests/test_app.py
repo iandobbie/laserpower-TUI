@@ -151,7 +151,7 @@ async def test_sequence_tab_runs_and_labels_wavelengths(tmp_path):
                          dark_dwell_s=10, slack_s=5, trim_before_s=2, trim_after_s=2)
     clock = Clock(100)
     m = SimulatedMeter(clock, connect_delay_s=0.05)
-    app = LaserPowerApp(m, clock, tmp_path, sequence=cfg)
+    app = LaserPowerApp(m, clock, tmp_path, sequences=[cfg])
     async with app.run_test(size=(140, 60)) as pilot:
         await wait_for(lambda: m.connected)
         await pilot.pause(0.3)
@@ -165,3 +165,67 @@ async def test_sequence_tab_runs_and_labels_wavelengths(tmp_path):
         assert [nm for _, nm in app._seq_sections] == [405, 561]
         assert "Sequence finished" in str(app.query_one("#status").render())
         open(tmp_path / "shot.svg", "w").write(app.export_screenshot())
+
+
+async def test_multiple_sequences_and_reload(tmp_path):
+    from laserpower.sequence import load_sequences
+    f = tmp_path / "s.toml"
+    f.write_text("""
+[PC]
+slack_s = 5
+trim_before_s = 2
+trim_after_s = 2
+[PC.sequence.full]
+description = "everything"
+[[PC.sequence.full.laser]]
+wavelength_nm = 405
+step_pct = 25
+dwell_s = 12
+[[PC.sequence.full.laser]]
+wavelength_nm = 561
+step_pct = 25
+dwell_s = 12
+[PC.sequence.quick]
+[[PC.sequence.quick.laser]]
+wavelength_nm = 488
+step_pct = 50
+dwell_s = 12
+""")
+    clock = Clock(100)
+    m = SimulatedMeter(clock, connect_delay_s=0.05)
+    app = LaserPowerApp(m, clock, tmp_path / "out", sequences=load_sequences(f, "PC"),
+                        config_path=f, system="PC")
+    async with app.run_test(size=(140, 60)) as pilot:
+        await wait_for(lambda: m.connected)
+        await pilot.pause(0.3)
+        assert [c.name for c in app.sequences] == ["full", "quick"]
+        app.query_one("#modes").active = "sequence"
+        await pilot.pause(0.2)
+        app.query_one("#seq-select").value = "quick"
+        await pilot.pause(0.2)
+        assert app.sequence.name == "quick"
+        # edit the file: 'quick' disappears, a new one appears; selection falls back
+        f.write_text(f.read_text().replace("[PC.sequence.quick]", "[PC.sequence.tiny]")
+                     .replace("PC.sequence.quick.laser", "PC.sequence.tiny.laser"))
+        await pilot.click("#seq-reload")
+        await pilot.pause(0.3)
+        assert [c.name for c in app.sequences] == ["full", "tiny"]
+        assert app.sequence.name == "full"
+        # a broken file keeps the previous sequences
+        f.write_text("[PC]\nbogus = 1\n")
+        app.action_reload_sequences()
+        await pilot.pause(0.2)
+        assert [c.name for c in app.sequences] == ["full", "tiny"]
+        # run the chosen one
+        f.write_text("[PC]\n[PC.sequence.one]\n[[PC.sequence.one.laser]]\nwavelength_nm = 561\n"
+                     "step_pct = 50\ndwell_s = 12\n")
+        app.action_reload_sequences()
+        await pilot.pause(0.2)
+        await pilot.press("ctrl+s")
+        await wait_for(lambda: not app._acquiring and app._seq is None, timeout=60)
+        assert len(list((tmp_path / "out").glob("seq-linearity-*561nm*.csv"))) == 1
+        # no section for this computer -> tab hidden
+        f.write_text("[OTHER]\n[[OTHER.laser]]\nwavelength_nm = 488\n")
+        app.action_reload_sequences()
+        await pilot.pause(0.2)
+        assert app.sequences == [] and app.query_one("#modes").active != "sequence"

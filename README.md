@@ -79,7 +79,7 @@ the meter and laserpower cannot open it.
 | `--resource NAME` | Thorlabs | The meter's VISA address, e.g. `USB0::0x1313::0x8079::P1000558::INSTR`. Only needed if **several** Thorlabs meters are connected: by default the first one found is used. |
 | `--output-dir DIR` | all | Folder for the CSV data files. Default `data`. It can also be changed in the program under *Output & run info*. |
 | `--log-dir DIR` | all | Folder for the log file. Default `logs`. |
-| `--config FILE` | all | Sequence config file. Default `sequences.toml` in the current folder; it is used only if it has a section for this computer (see *Sequence* below). |
+| `--config FILE` | all | Sequence config file. Default `sequences.toml` in the current folder; it is used only if it has a section for this computer (see *Sequence* below). It can be re-read while running with *Reload sequences*. |
 | `--system NAME` | all | Use the config section called `NAME` instead of this computer's name, e.g. to try a sequence with `--simulate`. |
 | `--simulate` | none | Use a simulated meter instead of hardware. |
 | `--sim-speed N` | with `--simulate` | Run the simulation `N` times faster than real time. |
@@ -171,19 +171,35 @@ linearity it shows the mean and standard deviation at each level and a straight-
 ### Sequence (several lasers, driven by a microscope macro)
 
 If `sequences.toml` has a section named after this computer (the Windows computer name, any
-case), an extra **Sequence** tab appears. Computers without a section are unaffected. The
-section lists the laser lines **in the order the macro runs them**:
+case), an extra **Sequence** tab appears. Computers without a section are unaffected. A computer
+can have several named sequences (for example a full one and a quick linearity check); you pick
+one in the tab. Each lists the laser lines **in the order its macro runs them**:
 
 ```toml
-[IIC-NIKON-ECL]
-macro = "Laser power sequence"
-dark_dwell_s = 10      # 0 % held before each line and at the end
-slack_s = 10           # timing tolerance
+[IIC-NIKON-ECL]                  # settings here are shared by all the sequences
+dark_dwell_s = 10                # 0 % held before each line and at the end
+slack_s = 10                     # timing tolerance
 
-[[IIC-NIKON-ECL.laser]]
+[IIC-NIKON-ECL.sequence.full]
+description = "All lasers, 10 % steps of 30 s"
+macro = "Laser power sequence - full"     # shown before Start; can differ per sequence
+
+[[IIC-NIKON-ECL.sequence.full.laser]]
 wavelength_nm = 405
 type = "linearity"     # 10, 20 ... 100 %, each dwell_s (default 30 s); or "stability"
+
+[IIC-NIKON-ECL.sequence.quick]
+[[IIC-NIKON-ECL.sequence.quick.laser]]
+wavelength_nm = 405
+step_pct = 20
+dwell_s = 15
 ```
+
+A computer with only one sequence can list `[[NAME.laser]]` directly under its section.
+
+**Reloading:** edit `sequences.toml` while laserpower is running, then press **Reload
+sequences** (or Ctrl+L) on the Sequence tab. If the edited file has an error the previous
+sequences are kept and the error is shown. It cannot be reloaded during a run.
 
 The macro must hold 0 %, run one line's levels (10 … 100 %), then switch to the next line **at
 0 %**, and finish with a last 0 %. Laserpower sets the meter to the first wavelength, and each
@@ -191,12 +207,12 @@ time the power drops from the top level to dark it sets the next wavelength. One
 (`seq-linearity-…-<nm>nm-….csv`, with the 0 % lead-in included) is saved per line as soon as it
 finishes. The live plot is labelled with the wavelength of each section.
 
-To run: zero the meter (laser blocked), choose the **Sequence** tab, press **Start**, then
-start the macro. The sequence **stops** if anything does not match the file (wrong number of
-levels, timing off by more than `slack_s`, no light, light after the last line, a meter
-error): the meter and the macro are probably out of step, so later readings would carry the
-wrong calibration. Lines finished before the problem are kept, and the unverified data of the
-line in question is saved as `sequence-partial-…-partial.csv`.
+To run: zero the meter (laser blocked), choose the **Sequence** tab and a sequence, press
+**Start**, then start the matching macro. The sequence **stops** if anything does not match the
+file (wrong number of levels, timing off by more than `slack_s`, no light, light after the last
+line, a meter error): the meter and the macro are probably out of step, so later readings would
+carry the wrong calibration. Lines finished before the problem are kept, and the unverified data
+of the line in question is saved as `sequence-partial-…-partial.csv`.
 
 ## Output
 

@@ -33,13 +33,14 @@ def main() -> None:
     log_path = setup_logging(a.log_dir)
 
     import os
-    from .sequence import ConfigError, load_sequence
+    from .sequence import ConfigError, load_sequences
     from .storage import computer_name
 
-    sequence = sequence_error = None
+    system = a.system or computer_name()
+    sequences, sequence_error = [], None
     if os.path.exists(a.config):
         try:
-            sequence = load_sequence(a.config, a.system or computer_name())
+            sequences = load_sequences(a.config, system)
         except ConfigError as e:
             sequence_error = str(e)
     elif a.system:
@@ -55,7 +56,9 @@ def main() -> None:
             meter = ThorlabsMeter(a.dll, a.resource)
         else:
             meter = FieldMaxMeter(a.dll)
-    LaserPowerApp(meter, clock, a.output_dir, log_path, sequence, sequence_error).run()
+    LaserPowerApp(meter, clock, a.output_dir, log_path, sequences, sequence_error,
+                  os.path.abspath(a.config) if os.path.exists(a.config) else a.config,
+                  system).run()
 
 
 if __name__ == "__main__":

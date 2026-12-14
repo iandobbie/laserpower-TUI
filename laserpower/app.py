@@ -16,7 +16,7 @@ from textual.binding import Binding
 from textual.css.query import NoMatches
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import (Button, Checkbox, Collapsible, Footer, Header, Input, Label,
-                             ProgressBar, Static, TabbedContent, TabPane)
+                             ProgressBar, Select, Static, TabbedContent, TabPane)
 from textual_plotext import PlotextPlot
 
 from .autolinearity import AutoResult, analyse
@@ -24,7 +24,7 @@ from .acquisition import (POLL_INTERVAL_S, STALL_TIMEOUT_S, Acquisition, Reading
                           linearity_stats, stability_stats)
 from .clock import Clock
 from .meter import MeterError, PowerMeter, SimulatedMeter
-from .sequence import BlockResult, SequenceConfig, SequenceRun
+from .sequence import BlockResult, ConfigError, SequenceConfig, SequenceRun, load_sequences
 from .settings import MODES, parse_settings, plan_duration_s, plan_readings
 from .storage import CsvRecorder, RunInfo, computer_name
 
@@ -83,6 +83,8 @@ class LaserPowerApp(App):
     #modes TabPane { padding: 1 1 0 1; }
     #modes Tab { border-left: solid grey; padding: 0 2; }
     #modes Tab:first-child { border-left: none; }
+    #config { height: auto; }
+    #seq-select { width: 40; margin-right: 1; }
     Collapsible { margin-bottom: 1; }
     Checkbox { height: 1; border: none; padding: 0; }
     ProgressBar { width: 1fr; }
@@ -101,17 +103,22 @@ class LaserPowerApp(App):
         Binding("ctrl+r", "reconnect", "Reconnect"),
         Binding("ctrl+s", "start", "Start"),
         Binding("escape", "stop", "Stop"),
+        Binding("ctrl+l", "reload_sequences", "Reload sequences"),
         Binding("ctrl+u", "sim_unplug", "Sim: unplug/replug"),
     ]
 
     def __init__(self, meter: PowerMeter, clock: Clock | None = None,
                  output_dir: str | Path = "data", log_path: Path | None = None,
-                 sequence: SequenceConfig | None = None,
-                 sequence_error: str | None = None) -> None:
+                 sequences: list[SequenceConfig] | None = None,
+                 sequence_error: str | None = None,
+                 config_path: str | Path | None = None, system: str | None = None) -> None:
         super().__init__()
         self.log_path = log_path
-        self.sequence = sequence
+        self.sequences: list[SequenceConfig] = list(sequences or [])
         self.sequence_error = sequence_error
+        self.config_path = config_path  # re-read by "Reload sequences"
+        self.system_name = system or computer_name()
+        self._seq_name = self.sequences[0].name if self.sequences else ""
         self._seq: SequenceRun | None = None
         self._seq_blocks: list[BlockResult] = []
         self._seq_sections: list[tuple[float, int]] = []
@@ -129,6 +136,17 @@ class LaserPowerApp(App):
         self._run_mode = "short"
         self._auto: AutoResult | None = None
         self._wavelength: int | None = None
+
+    @property
+    def sequence(self) -> SequenceConfig | None:
+        """The sequence chosen in the Sequence tab."""
+        return next((c for c in self.sequences if c.name == self._seq_name),
+                    self.sequences[0] if self.sequences else None)
+
+    def _seq_options(self) -> list[tuple[str, str]]:
+        return [(f"{c.name or 'Sequence'}  ·  {len(c.lasers)} lasers, "
+                 f"{format_hms(c.expected_total_s)}", c.name) for c in self.sequences
+                ] or [("(none)", "")]
 
     # ---------------------------------------------------------------- layout
     def compose(self) -> ComposeResult:
@@ -168,8 +186,13 @@ class LaserPowerApp(App):
                                                     classes="finput")
                                         yield Label(md["unit"], classes="funit")
                             yield Static("", id=f"{key}__estimate", classes="estimate")
-                    if self.sequence:
+                    if self.config_path or self.sequences:
                         with TabPane("Sequence", id="sequence"):
+                            with Horizontal(classes="frow"):
+                                yield Label("Sequence", classes="flabel")
+                                yield Select(self._seq_options(), allow_blank=False,
+                                             value=self._seq_name, id="seq-select", compact=True)
+                                yield Button("Reload sequences", id="seq-reload")
                             yield Static(self._sequence_text(), id="sequence__info",
                                          classes="estimate")
                 with Collapsible(title="Output & run info", collapsed=True):
@@ -202,9 +225,12 @@ class LaserPowerApp(App):
     # ----------------------------------------------------------------- start
     def _sequence_text(self) -> Text:
         cfg = self.sequence
-        assert cfg is not None
+        if cfg is None:
+            return Text("No sequences for this computer in the config file.")
         t = Text()
-        t.append("Runs the whole macro-driven list of lasers for this computer. ", style="")
+        if cfg.description:
+            t.append(cfg.description + "\n\n")
+        t.append("Runs a macro-driven list of lasers. ", style="")
         t.append("Zero the meter first (laser blocked), press Start, then start the "
                  f"macro{f' “{cfg.macro}”' if cfg.macro else ''}.\n"
                  "The meter wavelength is switched at each drop to 0 %. If the macro and this list "
@@ -217,7 +243,55 @@ class LaserPowerApp(App):
                  f"(0 % lead-in {cfg.dark_dwell_s:g} s per laser)", style="dim")
         return t
 
+    def _refresh_sequence_ui(self) -> None:
+        """Bring the Sequence tab in line with ``self.sequences`` (shown only if there are any)."""
+        if not (self.config_path or self.sequences):
+            return
+        if self.sequences and not any(c.name == self._seq_name for c in self.sequences):
+            self._seq_name = self.sequences[0].name
+        sel = self.query_one("#seq-select", Select)
+        sel.set_options(self._seq_options())
+        sel.value = self._seq_name if self.sequences else ""
+        self.query_one("#sequence__info", Static).update(self._sequence_text())
+        tabs = self.query_one("#modes", TabbedContent)
+        if self.sequences:
+            tabs.show_tab("sequence")
+        else:
+            if tabs.active == "sequence":
+                tabs.active = "short"
+            tabs.hide_tab("sequence")
+
+    def on_select_changed(self, ev: Select.Changed) -> None:
+        if ev.select.id == "seq-select" and isinstance(ev.value, str):
+            self._seq_name = ev.value
+            self.query_one("#sequence__info", Static).update(self._sequence_text())
+
+    def action_reload_sequences(self) -> None:
+        if self._acquiring:
+            self.notify("Stop the run before reloading the sequences", severity="warning")
+            return
+        if not self.config_path:
+            self.notify("No sequence config file", severity="error")
+            return
+        try:
+            seqs = load_sequences(self.config_path, self.system_name)
+        except ConfigError as e:
+            log.error("sequence reload failed: %s", e)
+            self.notify(f"Sequences NOT reloaded (keeping the previous ones): {e}",
+                        severity="error", timeout=30)
+            return
+        self.sequences = seqs
+        self.sequence_error = None
+        log.info("sequences reloaded from %s: %s", self.config_path, [c.name for c in seqs])
+        self._refresh_sequence_ui()
+        if seqs:
+            self.notify(f"Reloaded {len(seqs)} sequence(s) from {self.config_path}")
+        else:
+            self.notify(f"{self.config_path} has no section for '{self.system_name}'",
+                        severity="warning")
+
     def on_mount(self) -> None:
+        self._refresh_sequence_ui()
         if self.sequence_error:
             log.error("sequence config: %s", self.sequence_error)
             self.notify(f"Sequence config ignored: {self.sequence_error}", severity="error",
@@ -454,6 +528,8 @@ class LaserPowerApp(App):
                 self._acq.proceed()
             ev.button.styles.display = "none"
             self._set_banner("")
+        elif bid == "seq-reload":
+            self.action_reload_sequences()
         elif bid == "reset":
             self._reset_defaults(self._mode())
 
@@ -511,6 +587,9 @@ class LaserPowerApp(App):
     def check_action(self, action: str, parameters) -> bool | None:
         if action == "sim_unplug":
             return isinstance(self.meter, SimulatedMeter)
+        if action == "reload_sequences":
+            has_file = bool(self.config_path) and Path(self.config_path).exists()
+            return (bool(self.sequences) or has_file) and not self._acquiring
         if action == "start":
             return not self._acquiring
         if action == "stop":
@@ -628,7 +707,9 @@ class LaserPowerApp(App):
     # --- sequence runs
     def _start_sequence(self) -> None:
         cfg = self.sequence
-        assert cfg is not None
+        if cfg is None:
+            self.notify("No sequence selected", severity="error")
+            return
         meter_name = (self.query_one("#meter-name", Input).value.strip()
                       or self.meter.name.split(" ")[0])
         location = self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL"
@@ -639,7 +720,7 @@ class LaserPowerApp(App):
         def info_for(lz) -> RunInfo:
             return RunInfo(str(lz.wavelength_nm), meter_name, location, lz.wavelength_nm, comp, note)
 
-        log.info("sequence start: system=%s lasers=%s out_dir=%s", cfg.system,
+        log.info("sequence start: %s lasers=%s out_dir=%s", cfg.label,
                  [lz.wavelength_nm for lz in cfg.lasers], out_dir)
         self._run_mode = "sequence"
         self._readings, self._auto = [], None
