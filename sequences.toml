@@ -17,12 +17,13 @@
 # on the Sequence tab to pick up the changes; if the file has an error the old sequences are kept.
 
 [IIC-NIKON-ECL]
-dark_dwell_s = 10                # the macro holds 0 % for this long before each line and at the end
+dark_dwell_s = 30                # the macro holds 0 % for this long before each line and at the end
 slack_s = 10                     # timing tolerance; must be less than any linearity dwell_s
 start_timeout_s = 600            # how long laserpower waits for the macro to begin
 trim_before_s = 2.5              # discarded before each power change
 trim_after_s = 2.5               # discarded after each power change
 avg_s = 1.0                      # one reading per this many seconds
+min_light_uw = 2                 # a rise above dark of at least this (µW), lasting 2 s, counts as light; raise it if your dark is noisy
 
 # type = "linearity" (default): levels step_pct, 2*step_pct ... 100 %, each held for dwell_s.
 # type = "stability":           one level (set_point_pct, default 100) held for duration_s.

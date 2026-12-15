@@ -53,6 +53,10 @@ def test_good_sequence_switches_wavelength_and_saves_each_line(tmp_path):
     assert "405" in res.blocks[0].path.name
     # last line also has the closing 0 %
     assert res.blocks[2].auto.zero_end_w is not None
+    assert res.baseline_w is not None and res.final_zero_w is not None  # opening 0 % kept
+    assert res.drift_w == pytest.approx(res.final_zero_w - res.baseline_w)
+    rows0 = list(csv.reader(open(res.blocks[0].path)))[13:]
+    assert float(rows0[0][4]) == 0.0 and len(rows0) >= 10  # baseline rows are in the first file
 
 
 def test_wrong_number_of_levels_stops_and_keeps_earlier_lines(tmp_path):
@@ -140,3 +144,46 @@ def test_config_file_named_sequences_share_and_override_settings(tmp_path):
     f.write_text(f.read_text() + "\n[[PC.laser]]\nwavelength_nm = 1\n")
     with pytest.raises(ConfigError, match="not both"):
         load_sequences(f, "PC")
+
+
+def test_dark_noise_bursts_are_not_mistaken_for_light(tmp_path):
+    """Short spikes in the dark (well above the threshold) must not start a line or stop the run."""
+    cfg = make_cfg(nms=(405, 488))
+    clock = VirtualClock()
+    m = SimulatedMeter(clock, seed=3, connect_delay_s=0)
+    m.connect()
+    m._background = 0.0
+    m.run_script(script(cfg), delay_s=8.0)
+    orig = m._sample
+
+    def noisy(idx):
+        v = orig(idx)
+        t = idx / 10.0
+        # 0.5 s bursts of +40 uW during the dark waits (before the first light and between lines)
+        if t < 8 + 10 and int(t * 2) % 7 == 3:
+            v += 40e-6
+        if 8 + 10 + 4 * 12 + 2 < t < 8 + 10 + 4 * 12 + 10 and int(t * 2) % 5 == 1:
+            v += 40e-6
+        return v
+
+    m._sample = noisy
+    info = lambda lz: RunInfo(str(lz.wavelength_nm), "SIM", "LOC", lz.wavelength_nm, "HOST", "")
+    res = SequenceRun(m, cfg, clock, tmp_path, info).run()
+    assert res.error is None and res.completed
+    assert len(res.blocks) == 2
+
+
+def test_noise_during_initial_dark_period_is_ignored(tmp_path):
+    """A burst of 'light' while the macro's opening 0 % is still running must not count."""
+    cfg = SequenceConfig("T", (LaserStep(405, step_pct=25, dwell_s=12),), dark_dwell_s=30,
+                         slack_s=5, trim_before_s=2, trim_after_s=2)
+    clock = VirtualClock()
+    m = SimulatedMeter(clock, seed=3, connect_delay_s=0)
+    m.connect()
+    m._background = 0.0
+    m.run_script(script(cfg), delay_s=5.0)
+    orig = m._sample
+    m._sample = lambda idx: orig(idx) + (60e-6 if 100 <= idx < 160 else 0.0)  # 6 s burst at 10 s
+    info = lambda lz: RunInfo(str(lz.wavelength_nm), "SIM", "LOC", lz.wavelength_nm, "HOST", "")
+    res = SequenceRun(m, cfg, clock, tmp_path, info).run()
+    assert res.error is None and res.completed

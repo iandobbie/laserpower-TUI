@@ -931,7 +931,16 @@ class LaserPowerApp(App):
                 else:
                     mark, res, dark = "·", "", ""
                 t.add_row(str(lz.wavelength_nm), mark, res, dark)
-            return (t,)
+            blocks = sorted(self._seq_blocks, key=lambda b: b.index)
+            z0 = blocks[0].auto.zero_start_w if blocks and blocks[0].auto else None
+            z1 = (blocks[-1].auto.zero_end_w if blocks and blocks[-1].auto
+                  and blocks[-1].index == len(self.sequence.lasers) - 1 else None)
+            lines = []
+            if z0 is not None:
+                lines.append(f"\n0 % baseline at start {format_power(z0)}")
+            if z0 is not None and z1 is not None:
+                lines.append(f"0 % at end {format_power(z1)}\nChange {format_power(z1 - z0)}")
+            return (t, Text("\n".join(lines)))
         if self._run_mode == "autolin":
             a = self._auto
             if not a:

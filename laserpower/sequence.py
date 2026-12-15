@@ -33,11 +33,11 @@ from .storage import CsvRecorder, RunInfo
 
 log = logging.getLogger("laserpower.sequence")
 
-ABS_FLOOR_W = 2e-6  # a rise must exceed the dark level by at least this, whatever the noise
+SUSTAIN_N = 20  # ...and stay above the threshold for this many samples (2 s) to count as light
 MIN_ON_S = 3.0  # ignore drops this soon after a rise (switch-on transients)
 SETTLE_N = 10  # samples ignored after a drop before the dark level is measured
 DARK_WINDOW_N = 30
-DARK_MIN_N = 15
+DARK_MIN_N = 30
 
 
 class ConfigError(ValueError):
@@ -84,6 +84,7 @@ class SequenceConfig:
     trim_before_s: float = 2.5
     trim_after_s: float = 2.5
     avg_s: float = 1.0
+    min_light_uw: float = 2.0  # rise above dark (µW) that counts as laser light
     closing_zero: bool = True
     name: str = ""  # sequence name within the computer's section ("" for the single layout)
     description: str = ""
@@ -124,9 +125,9 @@ class SequenceConfig:
 
 
 _SETTING_KEYS = {"macro", "dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s",
-                 "trim_after_s", "avg_s", "closing_zero"}
+                 "trim_after_s", "avg_s", "min_light_uw", "closing_zero"}
 _NUM_KEYS = ("dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s", "trim_after_s",
-             "avg_s")
+             "avg_s", "min_light_uw")
 _LASER_KEYS = {"wavelength_nm", "type", "step_pct", "dwell_s", "duration_s", "set_point_pct"}
 
 
@@ -254,6 +255,24 @@ class SequenceResult:
     out_of_step: bool = False  # error is a sync/mismatch problem (not a meter fault)
     overruns: int = 0
 
+    @property
+    def baseline_w(self) -> float | None:
+        """Opening 0 % level (before the first line)."""
+        a = self.blocks[0].auto if self.blocks else None
+        return a.zero_start_w if a else None
+
+    @property
+    def final_zero_w(self) -> float | None:
+        """Closing 0 % level (after the last line), if the run got that far."""
+        a = self.blocks[-1].auto if self.blocks else None
+        return a.zero_end_w if a else None
+
+    @property
+    def drift_w(self) -> float | None:
+        if self.baseline_w is None or self.final_zero_w is None:
+            return None
+        return self.final_zero_w - self.baseline_w
+
 
 def _noop(*_a, **_k):
     pass
@@ -293,6 +312,7 @@ class SequenceRun:
 
     def _fail(self, msg: str) -> None:
         self.result.error, self.result.out_of_step = msg, True
+        log.error("sequence stopped: %s", msg)
 
     def _set_wavelength(self, nm: int) -> None:
         info = self.meter.set_wavelength(nm)
@@ -314,6 +334,8 @@ class SequenceRun:
             self.on_section(0.0, cfg.lasers[0].wavelength_nm)
             x = self._x
             phase = "dark"  # dark | on | closing
+            cand: int | None = None  # start of a possible rise being confirmed
+            cand_m = cand_thr = 0.0
             j = 0  # laser being run
             phase_start = 0  # index where the current phase began
             rise_idx = 0
@@ -357,31 +379,54 @@ class SequenceRun:
                     r5 = _mean(x[i - 4: i + 1])
                     r10 = _mean(x[i - 9: i + 1])
                     if phase in ("dark", "closing"):
-                        lo = max(phase_start + SETTLE_N, i - DARK_WINDOW_N - 5)
-                        win = x[lo: i - 4]
-                        if len(win) >= DARK_MIN_N:
-                            m = _mean(win)
-                            sd = math.sqrt(sum((v - m) ** 2 for v in win) / (len(win) - 1))
-                            if r5 > m + max(8 * sd, ABS_FLOOR_W):
+                        # The macro opens with a dark period of dark_dwell_s, so before that can have
+                        # elapsed (less the slack) anything seen is noise, not the first level.
+                        if phase == "dark" and j == 0 and (
+                                (i - phase_start) * SAMPLE_PERIOD_S
+                                < cfg.dark_dwell_s - cfg.slack_s):
+                            pass
+                        elif cand is None:
+                            lo = max(phase_start + SETTLE_N, i - DARK_WINDOW_N - 5)
+                            win = x[lo: i - 4]
+                            if len(win) >= DARK_MIN_N:
+                                m = _mean(win)
+                                sd = math.sqrt(sum((v - m) ** 2 for v in win) / (len(win) - 1))
+                                thr = max(8 * sd, cfg.min_light_uw * 1e-6)
+                                if r5 > m + thr:
+                                    cand, cand_m, cand_thr = i, m, thr  # possible light: confirm
+                        else:
+                            m, thr = cand_m, cand_thr
+                            if r5 <= m + thr:  # a spike or noise, not light
+                                log.info("sequence: ignored a transient at %.1f s (%.1f s long, "
+                                         "dark %.3g W, threshold +%.2g W)", self._t(cand),
+                                         (i - cand) * SAMPLE_PERIOD_S, m, thr)
+                                cand = None
+                            elif i - cand + 1 >= SUSTAIN_N:
+                                rise = cand
+                                cand = None
                                 if phase == "closing":
                                     self._fail(f"Light came back after the last line "
                                                f"({cfg.lasers[-1].title}) at "
-                                               f"{self._t(i):.0f} s: the macro has more steps "
+                                               f"{self._t(rise):.0f} s: the macro has more steps "
                                                f"than the config")
                                     continue
                                 if j > 0:
-                                    obs = (i - phase_start) * SAMPLE_PERIOD_S
+                                    obs = (rise - phase_start) * SAMPLE_PERIOD_S
                                     if abs(obs - cfg.dark_dwell_s) > cfg.slack_s:
                                         self._fail(f"Before {cfg.lasers[j].title}: dark time "
                                                    f"{obs:.0f} s, config says "
                                                    f"{cfg.dark_dwell_s:g} s ±{cfg.slack_s:g}")
                                         continue
-                                phase, rise_idx, dm, peak = "on", i, m, r10
+                                phase, rise_idx, dm, peak = "on", rise, m, r10
                                 if j == 0:  # keep only the last dark_dwell of the wait
-                                    block_start = max(0, i - int(round(cfg.dark_dwell_s
-                                                                       / SAMPLE_PERIOD_S)))
+                                    block_start = max(0, rise - int(round(cfg.dark_dwell_s
+                                                                          / SAMPLE_PERIOD_S)))
                                 self._cur_j, self._cur_start, self._cur_on = (
                                     j, block_start, True)
+                                log.info("sequence: %s light seen at %.1f s (dark %.3g W, "
+                                         "threshold +%.2g W, r5 %.3g W, dark lasted %.1f s)",
+                                         cfg.lasers[j].title, self._t(rise), m, thr, r5,
+                                         (rise - phase_start) * SAMPLE_PERIOD_S)
                                 self.on_status(f"{cfg.lasers[j].title} ({j + 1}/{n_lasers}): "
                                                f"{'linearity levels' if cfg.lasers[j].kind == 'linearity' else 'stability'}")
                                 continue
@@ -396,13 +441,18 @@ class SequenceRun:
                                     self._fail(f"Light did not come back after "
                                                f"{cfg.lasers[j - 1].title} (waited "
                                                f"{limit:.0f} s): macro and config disagree")
-                        elif (i - phase_start) * SAMPLE_PERIOD_S >= cfg.dark_dwell_s:
+                        elif (cand is None and (i - phase_start) * SAMPLE_PERIOD_S
+                              >= cfg.dark_dwell_s + SUSTAIN_N * SAMPLE_PERIOD_S):
                             finished = True  # closing zero collected
                     else:  # on
                         peak = max(peak, r10)
                         lz = cfg.lasers[j]
                         on_s = (i - rise_idx) * SAMPLE_PERIOD_S
                         if on_s >= MIN_ON_S and r5 < dm + 0.5 * (peak - dm):
+                            log.info("sequence: %s power dropped at %.1f s after %.1f s on "
+                                     "(config %.1f s +-%.1f; dark %.3g W, peak %.3g W, r5 %.3g W)",
+                                     lz.title, self._t(i), on_s, lz.on_s, cfg.slack_s, dm, peak,
+                                     r5)
                             if abs(on_s - lz.on_s) > cfg.slack_s:
                                 self._fail(
                                     f"{lz.title}: power dropped after {on_s:.0f} s, config "
@@ -458,6 +508,10 @@ class SequenceRun:
             self._fail(self._async_error)
         if res.error:
             res.completed = False
+        if res.baseline_w is not None:
+            log.info("sequence: 0 %% baseline at start %.3g W, at end %s", res.baseline_w,
+                     "%.3g W (change %.3g W)" % (res.final_zero_w, res.drift_w)
+                     if res.final_zero_w is not None else "n/a")
         return res
 
     # -- per-block work (off the polling thread so the meter queue is never starved) -------

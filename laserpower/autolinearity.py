@@ -176,8 +176,10 @@ def analyse(samples: list[float], levels_pct: list[float], dwell_s: float,
 
     zeros = [p for p in plateaus if p.level_pct == 0 and p.n_readings]
     res = AutoResult(plateaus, readings, warnings, problems)
+    if zeros and zeros[0] is plateaus[0]:  # the macro opened with a 0 % baseline
+        res.zero_start_w = zeros[0].mean_w
     if len(zeros) >= 2:
-        res.zero_start_w, res.zero_end_w = zeros[0].mean_w, zeros[-1].mean_w
+        res.zero_end_w = zeros[-1].mean_w
     pts = [p for p in plateaus if p.n_readings]
     if len(pts) >= 3 and top:
         xs, ys = [p.level_pct for p in pts], [p.mean_w for p in pts]

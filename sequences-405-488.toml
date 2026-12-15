@@ -1,0 +1,44 @@
+# Linearity then 4 min short-term stability for 405, then the same for 488 (Nikon system).
+# Use with:  python -m laserpower --config sequences-405-488.toml
+# Or paste the [IIC-NIKON-ECL.sequence.lin_stab_405_488] part into sequences.toml.
+#
+# The macro runs, in this order, each at 0 % before and after:
+#   405 linearity (10-100 %), 405 at 100 % for 4 min, 488 linearity, 488 at 100 % for 4 min.
+# The wavelength is set to the next entry at each drop from the top level to 0 %, so a laser that
+# appears twice (linearity, then stability) simply gets its wavelength re-sent.
+
+[IIC-NIKON-ECL]
+dark_dwell_s = 30
+slack_s = 10
+start_timeout_s = 600
+trim_before_s = 2.5
+trim_after_s = 2.5
+avg_s = 1.0
+
+[IIC-NIKON-ECL.sequence.lin_stab_405_488]
+description = "405 and 488: linearity (10 % steps of 30 s) then 4 min stability each (about 17 min)."
+macro = "Laser power sequence - 405 488 linearity and stability"
+
+[[IIC-NIKON-ECL.sequence.lin_stab_405_488.laser]]
+wavelength_nm = 405
+type = "linearity"
+step_pct = 10
+dwell_s = 30
+
+[[IIC-NIKON-ECL.sequence.lin_stab_405_488.laser]]
+wavelength_nm = 405
+type = "stability"
+set_point_pct = 100
+duration_s = 240
+
+[[IIC-NIKON-ECL.sequence.lin_stab_405_488.laser]]
+wavelength_nm = 488
+type = "linearity"
+step_pct = 10
+dwell_s = 30
+
+[[IIC-NIKON-ECL.sequence.lin_stab_405_488.laser]]
+wavelength_nm = 488
+type = "stability"
+set_point_pct = 100
+duration_s = 240
