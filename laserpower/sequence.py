@@ -291,11 +291,13 @@ class SequenceRun:
                  on_status: Callable[[str], None] = _noop,
                  on_block: Callable[[BlockResult], None] = _noop,
                  on_wavelength: Callable[[int], None] = _noop,
-                 on_section: Callable[[float, int], None] = _noop) -> None:
+                 on_section: Callable[[float, int], None] = _noop,
+                 on_laser: Callable[[int], None] = _noop) -> None:
         self.meter, self.cfg, self.clock, self.out_dir = meter, cfg, clock, Path(out_dir)
         self.info_for = info_for
         self.on_live, self.on_reading, self.on_progress = on_live, on_reading, on_progress
         self.on_status, self.on_block, self.on_wavelength = on_status, on_block, on_wavelength
+        self.on_laser = on_laser  # index of the laser now running
         self.on_section = on_section  # (run time s, nm) when a laser's section begins
         self.result = SequenceResult()
         self._stop = threading.Event()
@@ -334,6 +336,7 @@ class SequenceRun:
             self.meter.drain()
             self._epoch0 = clk.epoch()
             self.on_section(0.0, cfg.lasers[0].wavelength_nm)
+            self.on_laser(0)
             x = self._x
             phase = "dark"  # dark | on | closing
             cand: int | None = None  # start of a possible rise being confirmed
@@ -381,13 +384,7 @@ class SequenceRun:
                     r5 = _mean(x[i - 4: i + 1])
                     r10 = _mean(x[i - 9: i + 1])
                     if phase in ("dark", "closing"):
-                        # The macro opens with a dark period of dark_dwell_s, so before that can have
-                        # elapsed (less the slack) anything seen is noise, not the first level.
-                        if phase == "dark" and j == 0 and (
-                                (i - phase_start) * SAMPLE_PERIOD_S
-                                < cfg.dark_dwell_s - cfg.slack_s):
-                            pass
-                        elif cand is None:
+                        if cand is None:
                             lo = max(phase_start + SETTLE_N, i - DARK_WINDOW_N - 5)
                             win = x[lo: i - 4]
                             if len(win) >= DARK_MIN_N:
@@ -425,6 +422,12 @@ class SequenceRun:
                                                                           / SAMPLE_PERIOD_S)))
                                 self._cur_j, self._cur_start, self._cur_on = (
                                     j, block_start, True)
+                                if j == 0 and (rise - phase_start) * SAMPLE_PERIOD_S < (
+                                        cfg.dark_dwell_s - cfg.slack_s):
+                                    log.warning("sequence: only %.0f s of 0 %% before the first "
+                                                "light (config says %g s): was the macro started "
+                                                "before Start?", (rise - phase_start)
+                                                * SAMPLE_PERIOD_S, cfg.dark_dwell_s)
                                 log.info("sequence: %s light seen at %.1f s (dark %.3g W, "
                                          "threshold +%.2g W, r5 %.3g W, dark lasted %.1f s)",
                                          cfg.lasers[j].title, self._t(rise), m, thr, r5,
@@ -483,6 +486,7 @@ class SequenceRun:
                                 self._cur_on = False
                                 if not last:
                                     j += 1
+                                    self.on_laser(j)
                                     phase, phase_start = "dark", drop
                                     block_start = drop + int(round(cfg.trim_after_s
                                                                    / SAMPLE_PERIOD_S))

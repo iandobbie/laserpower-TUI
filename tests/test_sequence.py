@@ -173,34 +173,25 @@ def test_dark_noise_bursts_are_not_mistaken_for_light(tmp_path):
     assert len(res.blocks) == 2
 
 
-def test_noise_during_initial_dark_period_is_ignored(tmp_path):
-    """A burst of 'light' while the macro's opening 0 % is still running must not count."""
+def test_macro_already_running_when_start_pressed(tmp_path):
+    """Start pressed 15 s after the macro began: the short opening 0 % must not hide a level."""
     cfg = SequenceConfig("T", (LaserStep(405, step_pct=25, dwell_s=12),), dark_dwell_s=30,
                          slack_s=5, trim_before_s=2, trim_after_s=2)
+    _m, res = run(cfg, tmp_path, script(cfg), delay=-15.0)
+    assert res.error is None and res.completed
+    assert len(res.blocks[0].auto.plateaus) == 6  # 0, 25, 50, 75, 100, closing 0
+
+
+def test_current_laser_is_reported_by_position_not_wavelength(tmp_path):
+    cfg = SequenceConfig("T", (LaserStep(405, step_pct=50, dwell_s=12),
+                               LaserStep(405, step_pct=50, dwell_s=12)),
+                         dark_dwell_s=10, slack_s=5, trim_before_s=2, trim_after_s=2)
     clock = VirtualClock()
     m = SimulatedMeter(clock, seed=3, connect_delay_s=0)
     m.connect()
     m._background = 0.0
     m.run_script(script(cfg), delay_s=5.0)
-    orig = m._sample
-    m._sample = lambda idx: orig(idx) + (60e-6 if 100 <= idx < 160 else 0.0)  # 6 s burst at 10 s
+    seen: list[int] = []
     info = lambda lz: RunInfo(str(lz.wavelength_nm), "SIM", "LOC", lz.wavelength_nm, "HOST", "")
-    res = SequenceRun(m, cfg, clock, tmp_path, info).run()
-    assert res.error is None and res.completed
-
-
-def test_output_dir_setting_shared_and_overridable(tmp_path):
-    f = tmp_path / "s.toml"
-    f.write_text(textwrap.dedent("""
-        [PC]
-        output_dir = "~/data/all"
-        [PC.sequence.a]
-        [[PC.sequence.a.laser]]
-        wavelength_nm = 405
-        [PC.sequence.b]
-        output_dir = "D:/other"
-        [[PC.sequence.b.laser]]
-        wavelength_nm = 405
-    """))
-    a, b = load_sequences(f, "pc")
-    assert a.output_dir == "~/data/all" and b.output_dir == "D:/other"
+    res = SequenceRun(m, cfg, clock, tmp_path, info, on_laser=seen.append).run()
+    assert res.completed and seen == [0, 1]

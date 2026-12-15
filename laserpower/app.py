@@ -739,6 +739,7 @@ class LaserPowerApp(App):
             on_block=lambda b: self._ui(self._seq_block_done, b),
             on_wavelength=lambda nm: self._ui(self._wavelength_from_run, nm),
             on_section=lambda t, nm: self._ui(self._seq_section, t, nm),
+            on_laser=lambda k: self._ui(self._seq_laser, k),
         )
         self._set_running(True)
         self.query_one("#progress", ProgressBar).update(progress=0)
@@ -770,9 +771,10 @@ class LaserPowerApp(App):
 
     def _seq_status(self, text: str) -> None:
         self.query_one("#status", Static).update(f"Sequence: {text}")
-        for k, lz in enumerate(self.sequence.lasers):  # type: ignore[union-attr]
-            if text.startswith(lz.title):
-                self._seq_current = k
+        self._draw_stats()
+
+    def _seq_laser(self, k: int) -> None:
+        self._seq_current = k
         self._draw_stats()
 
     def _seq_section(self, t_s: float, nm: int) -> None:
