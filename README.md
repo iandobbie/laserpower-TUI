@@ -2,7 +2,8 @@
 
 A text user interface (TUI, built with [Textual](https://textual.textualize.io/)) for measuring
 laser power at a microscope with a USB power meter. It records short-term stability,
-long-term stability and linearity runs and saves each run as a CSV file.
+long-term stability and linearity runs and saves each run as a CSV
+file. The app has been entirely coded by Claude.
 
 ## Supported meters
 
@@ -28,7 +29,9 @@ The versions used successfully so far:
 | Thorlabs | Optical Power Monitor | 7.0.5320.947 |
 
 The Thorlabs software provides `TLPMX_64.dll` and the VISA drivers. The Coherent software
-provides `FieldMax2Lib.dll`.
+provides `FieldMax2Lib.dll`. These should be found automatically if
+installed in the default locations, but if not found the install
+locations may have to be provided with the --dll option.
 
 ### 2. Python
 
@@ -39,16 +42,17 @@ Install Python (64-bit) and create a virtual environment for these packages, e.g
 
 ### 3. Packages
 
+Clone the laserpower-TUI repository, move to its root directory and install it:
+
+    pip install -e .
+
+
 For a **Coherent** meter you also need the Python wrapper for its DLL,
 [pyFieldMaxII](https://github.com/jscman/pyFieldMaxII). Clone it and, in its main directory:
 
     pip install -e .
 
 A Thorlabs meter needs no extra Python package, only the DLL from step 1.
-
-Then clone the laserpower-TUI repository, move to its root directory and install it:
-
-    pip install -e .
 
 ## Running
 
@@ -90,9 +94,9 @@ include it when reporting a problem.
 
 ### Running without hardware
 
-    laserpower --simulate [--sim-speed 20]
+    laserpower --simulate [--sim-speed X]
 
-`--sim-speed 20` makes a 30 minute run take about 90 seconds. In this mode `Ctrl+U`
+X is a multiplier for the speed, `--sim-speed 20` makes a 30 minute run take about 90 seconds. In this mode `Ctrl+U`
 simulates unplugging and re-plugging the meter.
 
 ### Diagnosing a Thorlabs connection problem
@@ -106,7 +110,7 @@ prints what each layer (driver, device discovery, opening the meter, commands) r
 1. **Wavelength**: enter the detection wavelength in nm and press **Set** (or Enter). The valid
    range comes from the meter and sensor head; values outside it are changed by the meter and
    a warning is shown.
-2. **Zero meter**: with the laser blocked (and the sensor covered for Thorlabs), press
+2. **Zero meter**: with the laser blocked, press
    **Zero meter** to remove the background/dark offset. It is disabled while a run is in progress.
 3. **Note**: free text that is saved at the top of the data file (sample, objective, who is
    measuring...). It starts blank and keeps its text between runs.

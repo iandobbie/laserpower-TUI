@@ -15,7 +15,7 @@ on more systems.
   different sampling modes, what they sample exactly and suggested
   data collection schedule.
 
-  Added tot he README.md, need to check the install instructions are
+  Added to the README.md, need to check the install instructions are
   complete etc... 
   
 
@@ -31,6 +31,11 @@ on more systems.
   Can do some automation on Nikon with Macros. Seems to work for
   linarity which reduces interaction a lot
 
+  Extended interface to add defined sequences separated by dark
+  periods to trigger data capture and wavelength setting. trouble with
+  noise triggering on first trial on the Nikon. Dont know if I can do
+  this with other systems. Need to add dichroic changes as well.   
+
 - Investigate automated upload of data to OMERO-metrics once data
   collection is complete.
 
@@ -39,7 +44,8 @@ on more systems.
   thorlab meters too.
 
 
-Sequence for install
+Sequence for install - check on other systems to ensure this is
+correct and document.
 
 make sure you have python and git
 
