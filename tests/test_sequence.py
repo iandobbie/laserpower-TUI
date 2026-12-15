@@ -187,3 +187,20 @@ def test_noise_during_initial_dark_period_is_ignored(tmp_path):
     info = lambda lz: RunInfo(str(lz.wavelength_nm), "SIM", "LOC", lz.wavelength_nm, "HOST", "")
     res = SequenceRun(m, cfg, clock, tmp_path, info).run()
     assert res.error is None and res.completed
+
+
+def test_output_dir_setting_shared_and_overridable(tmp_path):
+    f = tmp_path / "s.toml"
+    f.write_text(textwrap.dedent("""
+        [PC]
+        output_dir = "~/data/all"
+        [PC.sequence.a]
+        [[PC.sequence.a.laser]]
+        wavelength_nm = 405
+        [PC.sequence.b]
+        output_dir = "D:/other"
+        [[PC.sequence.b.laser]]
+        wavelength_nm = 405
+    """))
+    a, b = load_sequences(f, "pc")
+    assert a.output_dir == "~/data/all" and b.output_dir == "D:/other"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from dataclasses import fields
@@ -241,6 +242,9 @@ class LaserPowerApp(App):
             t.append(f"  {n}. {lz.wavelength_nm} nm  {what}\n")
         t.append(f"\n{len(cfg.lasers)} lasers · about {format_hms(cfg.expected_total_s)} "
                  f"(0 % lead-in {cfg.dark_dwell_s:g} s per laser)", style="dim")
+        if cfg.output_dir:
+            t.append(f"\nFiles go to {cfg.output_dir} (set in the config file; the Output folder "
+                     "field is not used for sequences)", style="dim")
         return t
 
     def _refresh_sequence_ui(self) -> None:
@@ -714,7 +718,8 @@ class LaserPowerApp(App):
                       or self.meter.name.split(" ")[0])
         location = self.query_one("#location", Input).value.strip() or "OBJECTIVE_FOCAL"
         note = self.query_one("#note", Input).value.strip()
-        out_dir = Path(self.query_one("#out-dir", Input).value.strip() or "data")
+        out_dir = Path(os.path.expanduser(cfg.output_dir) if cfg.output_dir
+                       else self.query_one("#out-dir", Input).value.strip() or "data")
         comp = computer_name()
 
         def info_for(lz) -> RunInfo:

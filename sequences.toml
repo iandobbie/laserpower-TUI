@@ -23,6 +23,9 @@ start_timeout_s = 600            # how long laserpower waits for the macro to be
 trim_before_s = 2.5              # discarded before each power change
 trim_after_s = 2.5               # discarded after each power change
 avg_s = 1.0                      # one reading per this many seconds
+# output_dir = "D:/laser power data"   # where this computer's sequences write their CSVs (like --output-dir;
+#                                       # a relative path is relative to where laserpower was started).
+#                                       # If unset, the Output folder field is used. Can also be set per sequence.
 min_light_uw = 2                 # a rise above dark of at least this (µW), lasting 2 s, counts as light; raise it if your dark is noisy
 
 # type = "linearity" (default): levels step_pct, 2*step_pct ... 100 %, each held for dwell_s.

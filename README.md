@@ -183,6 +183,8 @@ one in the tab. Each lists the laser lines **in the order its macro runs them**:
 [IIC-NIKON-ECL]                  # settings here are shared by all the sequences
 dark_dwell_s = 10                # 0 % held before each line and at the end
 slack_s = 10                     # timing tolerance
+output_dir = "D:/laser power data"  # optional, like --output-dir; also allowed per sequence.
+                                 # Used instead of the Output folder field for sequences
 
 [IIC-NIKON-ECL.sequence.full]
 description = "All lasers, 10 % steps of 30 s"

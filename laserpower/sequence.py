@@ -84,6 +84,7 @@ class SequenceConfig:
     trim_before_s: float = 2.5
     trim_after_s: float = 2.5
     avg_s: float = 1.0
+    output_dir: str = ""  # where this sequence writes its CSVs ("" = the Output folder field)
     min_light_uw: float = 2.0  # rise above dark (µW) that counts as laser light
     closing_zero: bool = True
     name: str = ""  # sequence name within the computer's section ("" for the single layout)
@@ -125,7 +126,7 @@ class SequenceConfig:
 
 
 _SETTING_KEYS = {"macro", "dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s",
-                 "trim_after_s", "avg_s", "min_light_uw", "closing_zero"}
+                 "trim_after_s", "avg_s", "min_light_uw", "closing_zero", "output_dir"}
 _NUM_KEYS = ("dark_dwell_s", "slack_s", "start_timeout_s", "trim_before_s", "trim_after_s",
              "avg_s", "min_light_uw")
 _LASER_KEYS = {"wavelength_nm", "type", "step_pct", "dwell_s", "duration_s", "set_point_pct"}
@@ -182,7 +183,8 @@ def _build(system: str, name: str, shared: dict, own: dict, lasers_raw: list) ->
     except (TypeError, ValueError) as e:
         raise ConfigError(f"{where}: {e}") from None
     cfg = SequenceConfig(system, tuple(lasers), str(merged.get("macro", "")),
-                         closing_zero=bool(merged.get("closing_zero", True)), name=name,
+                         closing_zero=bool(merged.get("closing_zero", True)),
+                         output_dir=str(merged.get("output_dir", "")).strip(), name=name,
                          description=str(own.get("description", "")), **simple)
     cfg.validate()
     return cfg
