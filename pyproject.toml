@@ -12,7 +12,7 @@ dev = ["pytest", "pytest-asyncio"]
 laserpower = "laserpower.__main__:main"
 
 [tool.setuptools]
-packages = ["laserpower"]
+packages = ["laserpower", "laserpower.zeiss"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
