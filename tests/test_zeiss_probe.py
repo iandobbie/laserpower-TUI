@@ -24,8 +24,11 @@ def test_probe_survives_a_failing_step(tmp_path, monkeypatch):
     assert "boom" in report.read_text()
 
 
-def test_blue_macro_is_python2_compatible_text():
-    """The macro runs in IronPython 2.7: it must not use f-strings or annotations."""
-    src = (Path(probe.__file__).parent / "zen_blue_probe_macro.py").read_text()
-    assert 'f"' not in src and "f'" not in src
-    ast.parse(src)  # still valid syntax for the running Python (print_function future import)
+def test_blue_macros_are_python2_compatible_text():
+    """The macros run in IronPython 2.7: no f-strings, and they must parse."""
+    macros = sorted(Path(probe.__file__).parent.glob("zen_blue_*_macro.py"))
+    assert len(macros) >= 2
+    for path in macros:
+        src = path.read_text()
+        assert 'f"' not in src and "f'" not in src, path.name
+        ast.parse(src)  # valid syntax for the running Python (print_function future import)
