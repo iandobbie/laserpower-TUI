@@ -1,0 +1,82 @@
+ZEN blue API survey   2026-12-21 11:53:24
+python: 2.7.11 (2.7.11.1000) [.NETFramework,Version=v4.5 on .NET Framework 4.7.4150.0 (64-bit)]
+
+---- Zen (top level) ----
+Acquisition  -> ZenBlueAcquisition
+  AcquireImage()
+  ActiveCamera  -> ZenCamera
+  CameraSettings  -> ZenCameraSettings
+  ExecutePanoramaExperiment()
+  Experiments  -> ZenExperiments
+    ActiveExperiment  -> NoneType
+    Available  -> List[str]
+    CollectionChanged  -> BoundEvent
+    CurrentItem  -> NoneType
+    Item  -> indexer#
+    View  -> ListCollectionView
+  IsContinuousRunning = False
+  IsLive()
+  IsLiveRunning = False
+  Options  -> ZenAcquisitionOptions
+  StartContinuous()
+  StartLive()
+  StopContinuous()
+  StopLive()
+  experimentImageDocuments  = <error reading: cannot access protected member experimentImageDocuments with>
+  experimentMultiBlockImageDocument  = <error reading: cannot access protected member experimentMultiBlockImageDocu>
+Analyzing  -> ZenAnalyzer
+  HeatmapTableCreator  -> HeatmapTableCreator
+Application  -> ZenBlueApplication
+  ActiveDocument  -> NoneType
+  AnalysisSetting  -> ZenImageAnalysisSettings
+  Communication  -> ZenCommunication
+  DocumentViews  -> ZenDocumentViews
+  Documents  -> ZenDocuments
+  Environment  -> ZenEnvironment
+  HardwareSettings  -> ZenHardwareSettings
+  LeftToolArea  -> ZenBlueLeftToolArea
+  MacroEditor  -> ZenMacroEditor
+  ProgressInfo  -> ZenProgressInfo
+  TestManager  -> TestManager
+  Workspaces  -> ZenWorkspaces
+Devices  -> ZenDevicesLM
+  Core  -> Microscope
+  Focus  -> ZenFocus
+  GetLampByName()
+  HardwareSettings  -> ZenHardwareSettings
+  Lamp  -> ZenLamp
+    ActualIntensity = 2.3277886497065001
+    ActualMode  -> ZenLampMode
+    TargetIntensity = 2.3277886497065001
+    TargetMode  -> ZenLampMode
+  ObjectiveChanger  -> ZenObjectiveChanger
+  Optovar  -> ZenOptovarChanger
+  Reflector  -> ZenReflectorChanger
+  Stage  -> ZenStage
+Measurement  -> ZenMeasurement
+  FeatureSets  -> ZenFeatureSets
+  FeatureSubsets  -> ZenFeatureSubsets
+  MeasurementSequenceSettings  -> ZenMeasurementSequenceSettings
+Processing  -> ZenProcessingLM
+  Adjust  -> AdjustLM
+  Arithmetics  -> Arithmetics
+  Binary  -> Binary
+  Deconvolution  -> DeconvolutionLM
+  Filter  -> FilteringLM
+  Morphology  -> Morphology
+  ObjectClassification  -> ObjectClassification
+  Options  -> ZenProcessingOptions
+  Segmentation  -> Segmentation
+  TimeSeries  -> TimeSeriesLM
+  Transformation  -> TransformationLM
+  Utilities  -> UtilitiesLM
+Windows  -> ZenBlueWindows
+
+---- Active experiment (read-only) ----
+ActiveExperiment type: NoneType
+
+---- Hints for lasers / lamps ----
+Zen.Devices: ApplyHardwareSetting, Core, CreateObjRef, Equals, Focus, GetHashCode, GetLampByName, GetLifetimeService, GetType, HardwareSettings, Immersion, InitializeLifetimeService, IsMicroscopeInitialized, Lamp, MemberwiseClone, ObjectiveChanger, Optovar, ReadHardwareSetting, ReferenceEquals, Reflector, Stage, ToString
+Zen.Acquisition: AcquireImage, ActiveCamera, AutoExposure, CameraSettings, CreateObjRef, Equals, Execute, ExecuteMultiBlockImages, ExecuteMultiImages, ExecutePanoramaExperiment, Experiments, FindAutofocus, FindSurface, GetHashCode, GetImageName, GetLifetimeService, GetType, InitializeLifetimeService, IsContinuousRunning, IsLive, IsLiveRunning, IsZenBlue, MemberwiseClone, Options, RecallFocus, ReferenceEquals, Run, StartContinuous, StartLive, StopContinuous, StopLive, StoreFocus, ToString, experimentImageDocuments, experimentMultiBlockImageDocument
+Zen.Application: ActiveDocument, AnalysisSetting, Communication, CreateObjRef, DocumentViews, Documents, Environment, Equals, GetHashCode, GetLifetimeService, GetOmeTiffFile, GetType, HardwareSettings, InitializeLifetimeService, LeftToolArea, LoadDocument, LoadImage, LoadMultiBlockImage, LoadMultiImage, LoadTable, MacroEditor, MemberwiseClone, Pause, ProgressInfo, ReadDirectoryPath, ReferenceEquals, RunMacro, Save, ShowWindow, ShowWizard, Shutdown, TestManager, ToString, Wait, Workspaces
+Zen.Hardware: not available ('ZenBlueScriptingWrapperServiceLM' object has no attribute ')

@@ -1,0 +1,154 @@
+
+========================================================================
+1. System
+========================================================================
+time        : 2026-12-21 11:45:13
+computer    : IIC-LSM980
+OS          : Windows-10-10.0.14393-SP0
+python      : 3.15.3  (64bit)
+executable  : C:\Users\iicadmin\AppData\Local\Programs\Python\Python-3.15.3\python.exe
+
+========================================================================
+2a. Running ZEN-related processes
+========================================================================
+  ZeissPredictiveServiceAgentTrayIcon.exe
+  ZEN.exe
+  ZENService.exe
+  Zeiss Predictive Service Agent.exe
+
+========================================================================
+2b. Installed Zeiss / ZEN software (Windows registry)
+========================================================================
+  Windows Driver Package - Carl Zeiss Microscopy GmbH USBDevice  (03/16/2015 1.0.000)   [03/16/2015 1.0.000]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (09/05/2012 1.0.0.0)   [09/05/2012 1.0.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (06/15/2012 1.0.0.0)   [06/15/2012 1.0.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (WinUSB) Axiocam USB 3.0 Devices  (12/26/2017 )   [12/26/2017 ]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (WinUSB) Axiocam USB 3.0 Devices  (06/03/2022 2.0.000)   [06/03/2022 2.0.000]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (11/22/2016 1.0.0.0)   [11/22/2016 1.0.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (11/22/2011 1.0.0.0)   [11/22/2011 1.0.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (tvmcam) Image  (04/30/2011 9.2.0.0)   [04/30/2011 9.2.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (06/20/2012 1.0.0.0)   [06/20/2012 1.0.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (MicoIfDrv) PCMCIA  (06/09/2016 1.3.0.0)   [06/09/2016 1.3.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (06/15/2012 1.0.0.1)   [06/15/2012 1.0.0.1]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (MicoIfDrv) PCMCIA  (05/09/2019 1.3.0.1)   [05/09/2019 1.3.0.1]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (01/22/2015 1.0.0.0)   [01/22/2015 1.0.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (06/15/2012 1.1.0.0)   [06/15/2012 1.1.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (uc480_boot) USB  (08/14/2013 4.30.16.0)   [08/14/2013 4.30.16.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (WinUSB) Axiocam USB 3.0 Devices  (07/05/2019 2.0.000)   [07/05/2019 2.0.000]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (07/30/2015 1.1.0.0)   [07/30/2015 1.1.0.0]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (MicoIfHsDrv) PCMCIA  (10/24/2016 0.3.0.2)   [10/24/2016 0.3.0.2]
+  Windows Driver Package - Carl Zeiss Microscopy GmbH (usbzss) ZeissCanNode  (09/22/2015 1.1.0.0)   [09/22/2015 1.1.0.0]
+  ZeissPy 20037.2   [20037.2]
+  ZeissPy 22042.2   [22042.2]
+  ZEISS ZEN 3.6 (blue edition) Third Party   [3.95.22115.4]
+  ZEISS Help Viewer 1.3.26041.2 (64-Bit)   [1.3.26041.2]
+  ZEISS Code Signing Certificates   [1.0.25336.1]
+  ZEISS ZEN 3.6 (blue edition) Base   [3.95.23124.83]
+  ZEISS Help Viewer Content - ZEISS Microscopy Installer 1.16   [1.16.26028.1]
+  ZEISS ZEN 3.6 Manuals   [3.95.22332.3]
+  ZEISS Microscopy Installer 1.16   [1.16.26190.1]
+  AxioCamDrivers_inf_only   [1.0.22249.1]
+  ZEISS License Activation Tool (ZLAT)   [1.1.23207.2]
+  ZEISS License Management Tool (ZLMT)   [1.0.26050.1]
+  ZEISS Help Viewer Content - ZEN (blue edition)   [3.95.22112.1]
+  AxioService   [1.4.30]
+  folder C:\Program Files\Carl Zeiss: Archive MTB, AxioCamDrivers_inf_only, AxioService, Drivers, MTB 2011 - 3.0.15.0, MTB 2011 - 3.3.13.0, MTB Report App, MicroscopyInstaller, ZEISS Help Viewer, ZEISS License Management Tool, ZEN 2, ZLAU, ZeissPython, arivis License Tool
+  folder C:\Program Files (x86)\Carl Zeiss: Predictive Service Agent
+
+========================================================================
+3. ZEN blue / core: ZEN API (gRPC, needs ZEN >= 3.11)
+========================================================================
+  127.0.0.1:50051 not reachable (timed out).
+  Normal for ZEN < 3.11 (e.g. 3.6), or if API mode is off. In ZEN 3.11+ switch on
+  'ZEN API' in the ZEN options and check the port it reports (use --port).
+  python package zen_api: not installed (only needed for ZEN >= 3.11).
+
+========================================================================
+4. COM automation (ZEN black, e.g. LSM 700) - read only
+========================================================================
+  Registered Zeiss/LSM-like COM ProgIDs:
+    CZCanSrv.Monitor
+    CZCanSrv.Monitor.1
+    CZCanSrv.Port
+    CZCanSrv.Port.1
+    CZCanSrv.Simulation
+    CZCanSrv.Simulation.1
+    ZEISS.MTB.Api.MTBAutoFocusSearchRegionFullFrame
+    ZEISS.MTB.Api.MTBAutoFocusSearchRegionRectangleRelativePixels
+    ZEISS.MTB.Api.MyKey
+    ZEISS.MTB2011.Api.MTBAMPTriggerChannelEventSink
+    ZEISS.MTB2011.Api.MTBAMPTriggerOutputEventSink
+    ZEISS.MTB2011.Api.MTBApoTomeEventSink
+    ZEISS.MTB2011.Api.MTBApoTomePhaseEventSink
+    ZEISS.MTB2011.Api.MTBApoTomeServoEventSink
+    ZEISS.MTB2011.Api.MTBAutoFocusEventSink
+    ZEISS.MTB2011.Api.MTBAutoFocusInSearchRegionEventSink
+    ZEISS.MTB2011.Api.MTBAutoFocusSimpleEventSink
+    ZEISS.MTB2011.Api.MTBAutoFocusWithFocusStartPositionEventSink
+    ZEISS.MTB2011.Api.MTBAutoFocusWithStageStartPositionEventSink
+    ZEISS.MTB2011.Api.MTBAxisAnalogControlEventSink
+    ZEISS.MTB2011.Api.MTBAxisEventSink
+    ZEISS.MTB2011.Api.MTBBaseEventSink
+    ZEISS.MTB2011.Api.MTBCSUSpinningDiskEventSink
+    ZEISS.MTB2011.Api.MTBCameraInfoEventSink
+    ZEISS.MTB2011.Api.MTBChangerEventSink
+    ZEISS.MTB2011.Api.MTBConfigurationEventSink
+    ZEISS.MTB2011.Api.MTBConnection
+    ZEISS.MTB2011.Api.MTBConnectionEventSink
+    ZEISS.MTB2011.Api.MTBContinualEventSink
+    ZEISS.MTB2011.Api.MTBContinualSpeedEventSink
+    ZEISS.MTB2011.Api.MTBCoupledZoomEventSink
+    ZEISS.MTB2011.Api.MTBDescriptorIOEventSink
+    ZEISS.MTB2011.Api.MTBEventSink
+    ZEISS.MTB2011.Api.MTBException
+    ZEISS.MTB2011.Api.MTBEyepieceEventSink
+    ZEISS.MTB2011.Api.MTBFluorescenceLEDControlEventSink
+    ZEISS.MTB2011.Api.MTBFluorescenceLEDEventSink
+    ZEISS.MTB2011.Api.MTBFluorescenceLEDShutterEventSink
+    ZEISS.MTB2011.Api.MTBFluorescenceLampEventSink
+    ZEISS.MTB2011.Api.MTBFocusMappingEventSink
+    ZEISS.MTB2011.Api.MTBFocusStabilizer2EventSink
+    ZEISS.MTB2011.Api.MTBFocusStabilizerEventSink
+    ZEISS.MTB2011.Api.MTBFocusStabilizerLiveCellScannerEventSink
+    ZEISS.MTB2011.Api.MTBImmersionHandlingEventSink
+    ZEISS.MTB2011.Api.MTBIncubationCO2ChannelEventSink
+    ZEISS.MTB2011.Api.MTBIncubationChannelEventSink
+    ZEISS.MTB2011.Api.MTBIncubationCirculatorChannelEventSink
+    ZEISS.MTB2011.Api.MTBIncubationSensorEventSink
+    ZEISS.MTB2011.Api.MTBKeyFunctionsEventSink
+    ZEISS.MTB2011.Api.MTBLEDArray3EventSink
+    ZEISS.MTB2011.Api.MTBLEDArray3FeatureSingleElementControlEventSink
+    ZEISS.MTB2011.Api.MTBLEDArrayEventSink
+    ZEISS.MTB2011.Api.MTBLEDArraySampleFinderEventSink
+    ZEISS.MTB2011.Api.MTBLambdaDGControllerEventSink
+    ZEISS.MTB2011.Api.MTBLambdaDGTriggerEventSink
+    ZEISS.MTB2011.Api.MTBLampEventSink
+    ZEISS.MTB2011.Api.MTBLaserLineEventSink
+    ZEISS.MTB2011.Api.MTBLiveCellScannerEventSink
+    ZEISS.MTB2011.Api.MTBLiveCellScannerTrayEventSink
+    ZEISS.MTB2011.Api.MTBLoaderEventSink
+    ZEISS.MTB2011.Api.MTBMDSControllerEventSink
+    ZEISS.MTB2011.Api.MTBMagnificationPortEventSink
+    ZEISS.MTB2011.Api.MTBMicroscopeManagerEventSink
+    ZEISS.MTB2011.Api.MTBMoveEventSink
+    ZEISS.MTB2011.Api.MTBMultiChannelAOTFEventSink
+    ZEISS.MTB2011.Api.MTBObjectiveChangerEventSink
+    ZEISS.MTB2011.Api.MTBObjectiveCorrControllerEventSink
+    ZEISS.MTB2011.Api.MTBObjectiveProtectionEventSink
+    ZEISS.MTB2011.Api.MTBParfocalParcentralValuesEventSink
+    ZEISS.MTB2011.Api.MTBRootEventSink
+    ZEISS.MTB2011.Api.MTBSafetyWatcherEventSink
+    ZEISS.MTB2011.Api.MTBScriptEventSink
+    ZEISS.MTB2011.Api.MTBSharedMemoryImageSourceEventSink
+    ZEISS.MTB2011.Api.MTBSlideScannerEventSink
+    ZEISS.MTB2011.Api.MTBSlideScannerTrayEventSink
+    ZEISS.MTB2011.Api.MTBStageEventSink
+    ZEISS.MTB2011.Api.MTBStageLoadWorkHandlerEventSink
+    ZEISS.MTB2011.Api.MTBStatisticsEventSink
+    ZEISS.MTB2011.Api.MTBToposcopeTriggerEventSink
+    ZEISS.MTB2011.Api.MTBTriggerEventSink
+  GetActiveObject(Lsm5Vba.Application): no running instance ((-2147221005, 'Invalid class string', None, None))
+  GetActiveObject(Lsm5.Application): no running instance ((-2147221005, 'Invalid class string', None, None))
+  GetActiveObject(Zeiss.Zen.Application): no running instance ((-2147221005, 'Invalid class string', None, None))
+  Could not attach to a running ZEN via COM. Is ZEN black running? If it is, send this
+  report anyway: the registered ProgIDs above tell me what to try.
