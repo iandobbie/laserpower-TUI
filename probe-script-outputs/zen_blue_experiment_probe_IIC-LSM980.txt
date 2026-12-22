@@ -1,0 +1,33 @@
+ZEN blue experiment survey   2026-12-22 12:26:16
+active experiment: Zeiss Confocal 405_488_561_639 4track Line.czexp
+file: C:\Users\zeiss\Documents\Carl Zeiss\ZEN\Documents\Experiment Setups\Zeiss Confocal 405_488_561_639 4track Line.czexp
+
+---- HardwareSettingsPool (all names) ----
+  0: EmptyBeforeSetting  (HardwareSetting)
+  1: EmptyAfterSetting  (HardwareSetting)
+  2: Experiment_Before  (HardwareSetting)
+  3: AcquisitionBlock_Before  (HardwareSetting)
+  4: EmptyBeforeSetting2  (HardwareSetting)
+  5: EmptyAfterSetting2  (HardwareSetting)
+  6: Before Exp [DAPI, EGFP, mCher, AF647] Smart  (HardwareSetting)
+  7: After Exp [DAPI, EGFP, mCher, AF647] Smart  (HardwareSetting)
+  8: Before [AF647] Smart LSM  (HardwareSetting)
+  9: After [AF647] Smart LSM  (HardwareSetting)
+  10: Before [mCher] Smart LSM  (HardwareSetting)
+  11: After [mCher] Smart LSM  (HardwareSetting)
+  12: Before [EGFP] Smart LSM  (HardwareSetting)
+  13: After [EGFP] Smart LSM  (HardwareSetting)
+  14: Before [DAPI] Smart LSM  (HardwareSetting)
+  15: After [DAPI] Smart LSM  (HardwareSetting)
+
+---- Core.ExperimentBlocks ----
+[collection of 1: AcquisitionBlock]
+item 0 (AcquisitionBlock):
+  AfterHardwareSettingName = ''
+  BeforeHardwareSettingName = 'AcquisitionBlock_Before'
+  Name = 'AcquisitionBlock'
+
+---- Core.CurrentExperimentBlock ----
+(already shown)
+
+Copied the experiment file to C:\Users\zeiss\Documents\laserpower_probe_copy_IIC-LSM980.czexp

@@ -1,0 +1,2149 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<HardwareExperiment Version="1.2">
+  <RunMode>OptimizeBeforePerformEnabled,ValidateAndAdaptBeforePerformEnabled,TimeStitchLoopedBlockEnabled</RunMode>
+  <BeforeHardwareSetting>Before Exp [DAPI, EGFP, mCher, AF647] Smart</BeforeHardwareSetting>
+  <AfterHardwareSetting>After Exp [DAPI, EGFP, mCher, AF647] Smart</AfterHardwareSetting>
+  <ExperimentBlockIndex>0</ExperimentBlockIndex>
+  <IsSegmented>false</IsSegmented>
+  <IsStandardMode>true</IsStandardMode>
+  <ImageTransferMode>MemoryMappedAndFileStream</ImageTransferMode>
+  <AutoSave IsActivated="false" EnableSingleFileSave="false">
+    <StorageFolder>C:\Users\zeiss\Pictures</StorageFolder>
+    <Name>New</Name>
+    <IsAutoSubFolder>true</IsAutoSubFolder>
+    <IsAutoSubFolderExternal>true</IsAutoSubFolderExternal>
+    <IsClosedOnCompletion>false</IsClosedOnCompletion>
+    <SingleFileSaveFormat>JPG</SingleFileSaveFormat>
+    <ConvertTo8Bit>false</ConvertTo8Bit>
+    <AddXmlMetadata>false</AddXmlMetadata>
+    <ApplyDisplayMappings>false</ApplyDisplayMappings>
+    <SaveOriginalData>true</SaveOriginalData>
+    <UseChannelNames>false</UseChannelNames>
+    <Quality>90</Quality>
+    <CompressionMethod>None</CompressionMethod>
+    <SingleFileSaveDestinationFolder>C:\Users\zeiss\Pictures</SingleFileSaveDestinationFolder>
+    <SingleFileName>New</SingleFileName>
+    <DimensionsForSeparateFolders>-C;-T;-Z;-S</DimensionsForSeparateFolders>
+  </AutoSave>
+  <Scripting IsActivated="false">
+    <RunMacroBeforeExperiment>false</RunMacroBeforeExperiment>
+    <MacroBeforeExperiment></MacroBeforeExperiment>
+    <ErrorActionBeforeExperiment>ErrorAction_Continue</ErrorActionBeforeExperiment>
+    <RunMacroAfterExperiment>false</RunMacroAfterExperiment>
+    <MacroAfterExperiment></MacroAfterExperiment>
+    <ErrorActionAfterExperiment>ErrorAction_Continue</ErrorActionAfterExperiment>
+  </Scripting>
+  <BlockExecutionOrder>1</BlockExecutionOrder>
+  <LoopDefinitions />
+  <ExperimentBlocks>
+    <AcquisitionBlock IsActivated="true" BlockReference="637085734156490124">
+      <RunMode>ComponentUpdateEnabled,StateUpdateEnabled</RunMode>
+      <BeforeHardwareSetting>AcquisitionBlock_Before</BeforeHardwareSetting>
+      <AfterHardwareSetting></AfterHardwareSetting>
+      <SubDimensionSetups>
+        <MultiTrackSetup IsActivated="true">
+          <IsTIRFAngleSynchronized>true</IsTIRFAngleSynchronized>
+          <ImagingDepth>0</ImagingDepth>
+          <Track IsActivated="true" IsSelected="false">
+            <DetectionModeSetup>
+              <Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+                <IsHighIntensityModeEnabled>false</IsHighIntensityModeEnabled>
+                <TrackLaserSettings>
+                  <ParameterCollection Id="MTBLKM980LaserLine405">
+                    <IsEnabled>true</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine488">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine561">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.0010001840297888</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine639">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                </TrackLaserSettings>
+                <LineStepOptimization>false</LineStepOptimization>
+                <IsLambdaSubTrack>false</IsLambdaSubTrack>
+                <AiryUnits>1.1721360225848798</AiryUnits>
+                <ShortDetectorRange>
+                  <Left>409.78657616892917</Left>
+                  <Right>480.43975781809684</Right>
+                </ShortDetectorRange>
+                <MiddleDetectorRange>
+                  <Left>0</Left>
+                  <Right>0</Right>
+                </MiddleDetectorRange>
+                <LongDetectorRange>
+                  <Left>644.9614170947707</Left>
+                  <Right>720.013540242208</Right>
+                </LongDetectorRange>
+              </Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+            </DetectionModeSetup>
+            <BeforeHardwareSetting>Before [DAPI] Smart LSM</BeforeHardwareSetting>
+            <AfterHardwareSetting>After [DAPI] Smart LSM</AfterHardwareSetting>
+            <TrackName>405</TrackName>
+            <Channels>
+              <Channel IsActivated="true" IsSelected="false" ChannelSetupId="637090783096972717" Name="DAPI-T1" Description="">
+                <Color>#FF0000FF</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorShort</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="409.78657616892917" End="480.43975781809684" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>DAPI</Name>
+                  <ShortName>DAPI</ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FF00A0FF</Color>
+                  <dye_id>McNamara-Boswell-0434</dye_id>
+                  <collection_id>66071726-cbd4-4c41-b371-0a6eee4ae9c5</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783096572417" Name="ChS2-T1" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>65024</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="490.58613439542478" End="552.880219924428" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090790310766766" Name="ChS2-T1" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>33292288</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783096892657" Name="Ch2-T1" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorLong</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="581.9614170947707" End="632.513540242208" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783097052778" Name="ChA-T1" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880SRMetaDetector</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783097162854" Name="T-PMT-T1" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSMTPmt</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Transmitted</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+            </Channels>
+            <IsExtendedSetupModificationWarningShown>false</IsExtendedSetupModificationWarningShown>
+            <ZStackMode>Yes</ZStackMode>
+            <UseZStackCenter>true</UseZStackCenter>
+            <ZStackSliceIndex>1</ZStackSliceIndex>
+            <IsDisabledForApoTome>false</IsDisabledForApoTome>
+            <FocusOffset>0</FocusOffset>
+            <DirectDevice>MTBLaserModuleLKM980</DirectDevice>
+          </Track>
+          <Track IsActivated="true" IsSelected="true">
+            <DetectionModeSetup>
+              <Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+                <IsHighIntensityModeEnabled>false</IsHighIntensityModeEnabled>
+                <TrackLaserSettings>
+                  <ParameterCollection Id="MTBLKM980LaserLine405">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine488">
+                    <IsEnabled>true</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine561">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.0010001840297888</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine639">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                </TrackLaserSettings>
+                <LineStepOptimization>false</LineStepOptimization>
+                <IsLambdaSubTrack>false</IsLambdaSubTrack>
+                <AiryUnits>1.0000000000000178</AiryUnits>
+                <ShortDetectorRange>
+                  <Left>409.78657616892917</Left>
+                  <Right>480.43975781809684</Right>
+                </ShortDetectorRange>
+                <MiddleDetectorRange>
+                  <Left>0</Left>
+                  <Right>0</Right>
+                </MiddleDetectorRange>
+                <LongDetectorRange>
+                  <Left>644.9614170947707</Left>
+                  <Right>720.013540242208</Right>
+                </LongDetectorRange>
+              </Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+            </DetectionModeSetup>
+            <BeforeHardwareSetting>Before [EGFP] Smart LSM</BeforeHardwareSetting>
+            <AfterHardwareSetting>After [EGFP] Smart LSM</AfterHardwareSetting>
+            <TrackName>488</TrackName>
+            <Channels>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783096042019" Name="Ch1-T2" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorShort</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="true" IsSelected="true" ChannelSetupId="637090783095651727" Name="EGFP-T2" Description="">
+                <Color>#FF00FF00</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>65024</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="490.58613439542478" End="552.880219924428" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>EGFP</Name>
+                  <ShortName>EGFP</ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FF00FF5B</Color>
+                  <dye_id>McNamara-Boswell-0828</dye_id>
+                  <collection_id>66071726-cbd4-4c41-b371-0a6eee4ae9c5</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090790311297159" Name="ChS2-T2" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>33292288</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783095961962" Name="Ch2-T2" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorLong</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783096112072" Name="ChA-T2" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880SRMetaDetector</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783096262188" Name="T-PMT-T2" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSMTPmt</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Transmitted</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+            </Channels>
+            <IsExtendedSetupModificationWarningShown>false</IsExtendedSetupModificationWarningShown>
+            <ZStackMode>Yes</ZStackMode>
+            <UseZStackCenter>true</UseZStackCenter>
+            <ZStackSliceIndex>1</ZStackSliceIndex>
+            <IsDisabledForApoTome>false</IsDisabledForApoTome>
+            <FocusOffset>0</FocusOffset>
+            <DirectDevice>MTBLaserModuleLKM980</DirectDevice>
+          </Track>
+          <Track IsActivated="true" IsSelected="false">
+            <DetectionModeSetup>
+              <Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+                <IsHighIntensityModeEnabled>false</IsHighIntensityModeEnabled>
+                <TrackLaserSettings>
+                  <ParameterCollection Id="MTBLKM980LaserLine405">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine488">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine561">
+                    <IsEnabled>true</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine639">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                </TrackLaserSettings>
+                <LineStepOptimization>false</LineStepOptimization>
+                <IsLambdaSubTrack>false</IsLambdaSubTrack>
+                <AiryUnits>0.8669175932452089</AiryUnits>
+                <ShortDetectorRange>
+                  <Left>409.78657616892917</Left>
+                  <Right>480.43975781809684</Right>
+                </ShortDetectorRange>
+                <MiddleDetectorRange>
+                  <Left>0</Left>
+                  <Right>0</Right>
+                </MiddleDetectorRange>
+                <LongDetectorRange>
+                  <Left>644.9614170947707</Left>
+                  <Right>720.013540242208</Right>
+                </LongDetectorRange>
+              </Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+            </DetectionModeSetup>
+            <BeforeHardwareSetting>Before [mCher] Smart LSM</BeforeHardwareSetting>
+            <AfterHardwareSetting>After [mCher] Smart LSM</AfterHardwareSetting>
+            <TrackName>561</TrackName>
+            <Channels>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783095191259" Name="Ch1-T3" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorShort</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783094700892" Name="ChS2-T3" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>65024</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="490.58613439542478" End="552.880219924428" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="true" IsSelected="false" ChannelSetupId="637090790312187824" Name="mCher-T3" Description="">
+                <Color>#FFFF0900</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>33292288</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="570.67853007557187" End="632.97261560457514" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>mCherry</Name>
+                  <ShortName>mCher</ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFF0900</Color>
+                  <dye_id>McNamara-Boswell-1238</dye_id>
+                  <collection_id>66071726-cbd4-4c41-b371-0a6eee4ae9c5</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783095121199" Name="Ch2-T3" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorLong</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="651.86222023047083" End="695.87723035893384" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783095261312" Name="ChA-T3" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880SRMetaDetector</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783095331362" Name="T-PMT-T3" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSMTPmt</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Transmitted</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+            </Channels>
+            <IsExtendedSetupModificationWarningShown>false</IsExtendedSetupModificationWarningShown>
+            <ZStackMode>Yes</ZStackMode>
+            <UseZStackCenter>true</UseZStackCenter>
+            <ZStackSliceIndex>1</ZStackSliceIndex>
+            <IsDisabledForApoTome>false</IsDisabledForApoTome>
+            <FocusOffset>0</FocusOffset>
+            <DirectDevice>MTBLaserModuleLKM980</DirectDevice>
+          </Track>
+          <Track IsActivated="true" IsSelected="false">
+            <DetectionModeSetup>
+              <Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+                <IsHighIntensityModeEnabled>false</IsHighIntensityModeEnabled>
+                <TrackLaserSettings>
+                  <ParameterCollection Id="MTBLKM980LaserLine405">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine488">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine561">
+                    <IsEnabled>false</IsEnabled>
+                    <Intensity>0.0010001840297888</Intensity>
+                  </ParameterCollection>
+                  <ParameterCollection Id="MTBLKM980LaserLine639">
+                    <IsEnabled>true</IsEnabled>
+                    <Intensity>0.2</Intensity>
+                  </ParameterCollection>
+                </TrackLaserSettings>
+                <LineStepOptimization>false</LineStepOptimization>
+                <IsLambdaSubTrack>false</IsLambdaSubTrack>
+                <AiryUnits>0.76445824057874279</AiryUnits>
+                <ShortDetectorRange>
+                  <Left>409.78657616892917</Left>
+                  <Right>480.43975781809684</Right>
+                </ShortDetectorRange>
+                <MiddleDetectorRange>
+                  <Left>0</Left>
+                  <Right>0</Right>
+                </MiddleDetectorRange>
+                <LongDetectorRange>
+                  <Left>644.9614170947707</Left>
+                  <Right>720.013540242208</Right>
+                </LongDetectorRange>
+              </Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionMode>
+            </DetectionModeSetup>
+            <BeforeHardwareSetting>Before [AF647] Smart LSM</BeforeHardwareSetting>
+            <AfterHardwareSetting>After [AF647] Smart LSM</AfterHardwareSetting>
+            <TrackName>639</TrackName>
+            <Channels>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783093059661" Name="Ch1-T4" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorShort</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783091868771" Name="ChS3-T4" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>65024</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="490.58613439542478" End="552.880219924428" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>(none)</Name>
+                  <ShortName></ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFD3D3D3</Color>
+                  <dye_id>UsrCo</dye_id>
+                  <collection_id>00000000-0000-0000-0000-000000000000</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090790311757503" Name="ChS2-T4" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorMeta</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>33292288</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="true" IsSelected="false" ChannelSetupId="637090783092949578" Name="AF647-T4" Description="">
+                <Color>#FFFF00FF</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880DetectorLong</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges>
+                      <EffectiveRange Start="644.9614170947707" End="720.013540242208" />
+                    </EffectiveRanges>
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <FluorescenceDye>
+                  <Name>Alexa Fluor 647</Name>
+                  <ShortName>AF647</ShortName>
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>ReflectedLightFluorescence</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFF0014</Color>
+                  <dye_id>McNamara-Boswell-0057</dye_id>
+                  <collection_id>66071726-cbd4-4c41-b371-0a6eee4ae9c5</collection_id>
+                </FluorescenceDye>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783093119706" Name="ChA-T4" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSM880SRMetaDetector</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Fluorescence</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+              <Channel IsActivated="false" IsSelected="false" ChannelSetupId="637090783093179752" Name="T-PMT-T4" Description="">
+                <Color>#FFD3D3D3</Color>
+                <PixelShiftX>0</PixelShiftX>
+                <PixelShiftY>0</PixelShiftY>
+                <GenerateMetaData>true</GenerateMetaData>
+                <DataGrabberSetup>
+                  <LsmAcquisitionSetup Id="MTBLSMImagingDevice" IsHidden="false">
+                    <BitsPerPixel>16</BitsPerPixel>
+                    <DetectorId>MTBLSMTPmt</DetectorId>
+                    <DetectionRangeStart>400</DetectionRangeStart>
+                    <DetectionRangeEnd>700</DetectionRangeEnd>
+                    <DigitalGain>1</DigitalGain>
+                    <DigitalOffset>0</DigitalOffset>
+                    <DetectorGrabMode>Integration</DetectorGrabMode>
+                    <DetectorBinningMask>-1</DetectorBinningMask>
+                    <EffectiveRanges />
+                  </LsmAcquisitionSetup>
+                </DataGrabberSetup>
+                <ContrastMethod>
+                  <Name></Name>
+                  <ShortName />
+                  <Description />
+                  <IlluminationType>Transmitted</IlluminationType>
+                  <ContrastMethods>Unknown</ContrastMethods>
+                  <ContrastTypes>Unknown</ContrastTypes>
+                  <Color>#FFFFFFFF</Color>
+                </ContrastMethod>
+              </Channel>
+            </Channels>
+            <IsExtendedSetupModificationWarningShown>false</IsExtendedSetupModificationWarningShown>
+            <ZStackMode>Yes</ZStackMode>
+            <UseZStackCenter>true</UseZStackCenter>
+            <ZStackSliceIndex>1</ZStackSliceIndex>
+            <IsDisabledForApoTome>false</IsDisabledForApoTome>
+            <FocusOffset>0</FocusOffset>
+            <DirectDevice>MTBLaserModuleLKM980</DirectDevice>
+          </Track>
+          <SubDimensionSetups />
+        </MultiTrackSetup>
+        <LiveSetup IsActivated="false">
+          <SubDimensionSetups />
+        </LiveSetup>
+        <PanoramaSetup IsActivated="false">
+          <SubDimensionSetups />
+        </PanoramaSetup>
+        <RegionsSetup IsActivated="false">
+          <SampleHolder>
+            <Overlap>0.1</Overlap>
+            <ScanMode>Meander</ScanMode>
+            <PositionedRegionsScanMode>FirstYThenX</PositionedRegionsScanMode>
+            <TemplateShapesScanMode>Meander</TemplateShapesScanMode>
+            <IsConstantTiles>false</IsConstantTiles>
+            <TileRegionAnchorMode>Center</TileRegionAnchorMode>
+            <StageReferencePoint>0,0</StageReferencePoint>
+            <UseStageBacklashCorrection>true</UseStageBacklashCorrection>
+            <UseFocusBacklashCorrection>true</UseFocusBacklashCorrection>
+            <IsOptimizedPositionedRegionsSorting>true</IsOptimizedPositionedRegionsSorting>
+            <IsOptimizedTemplateShapesSorting>true</IsOptimizedTemplateShapesSorting>
+            <UseStageContinualSpeed>false</UseStageContinualSpeed>
+            <StageContinualSpeed>0.8</StageContinualSpeed>
+            <UseStageContinualAcceleration>false</UseStageContinualAcceleration>
+            <StageContinualAcceleration>0.5</StageContinualAcceleration>
+            <MoveToLoadPositionBetweenRegions>false</MoveToLoadPositionBetweenRegions>
+            <MoveToLoadPositionBetweenShapes>false</MoveToLoadPositionBetweenShapes>
+            <SplitScenesInSeparateFiles>false</SplitScenesInSeparateFiles>
+            <TileRegionCoveringMode>AlignedToLocalTileRegion</TileRegionCoveringMode>
+            <TemplateShapesFillMode>FillGrade</TemplateShapesFillMode>
+            <TemplateShapesFillGrade>0.25</TemplateShapesFillGrade>
+            <TemplateShapesFillWidth>10</TemplateShapesFillWidth>
+            <TemplateShapesFillHeight>10</TemplateShapesFillHeight>
+            <IsOnlineStitchingEnabled>false</IsOnlineStitchingEnabled>
+            <IsOnlinePyramidEnabled>true</IsOnlinePyramidEnabled>
+            <GlobalInterpolationExpansionDegree>2</GlobalInterpolationExpansionDegree>
+            <LocalInterpolationExpansionDegree>2</LocalInterpolationExpansionDegree>
+            <IsFocusSurfaceOutlierRemovingEnabled>true</IsFocusSurfaceOutlierRemovingEnabled>
+            <FocusSurfaceOutlierExpansionDegree>1</FocusSurfaceOutlierExpansionDegree>
+            <FocusSurfaceOutlierThresholdSigma>2.75</FocusSurfaceOutlierThresholdSigma>
+            <UseDefaultSurfaceFit>true</UseDefaultSurfaceFit>
+            <UsedSurfaceFitTypeName></UsedSurfaceFitTypeName>
+            <DelayAfterStageMove>0</DelayAfterStageMove>
+            <TileDimension>
+              <Width>848.53</Width>
+              <Height>848.53</Height>
+              <CenterOffsetX>0</CenterOffsetX>
+              <CenterOffsetY>0</CenterOffsetY>
+            </TileDimension>
+            <OnlineStitchingParameter>
+              <UseFocusReferenceChannel>true</UseFocusReferenceChannel>
+              <ReferenceChannelId>0</ReferenceChannelId>
+            </OnlineStitchingParameter>
+            <AllowedScanArea IsActivated="false">
+              <ContourType>Rectangle</ContourType>
+              <Center>0,0</Center>
+              <Size>0,0</Size>
+            </AllowedScanArea>
+            <TileRegions />
+            <SingleTileRegions />
+            <SingleTileRegionArrays />
+          </SampleHolder>
+          <SubDimensionSetups />
+        </RegionsSetup>
+        <TilesSetup IsActivated="false">
+          <SubDimensionSetups />
+        </TilesSetup>
+        <HalfPupilSetup IsActivated="false">
+          <IsContainerAdaptionEnabled>true</IsContainerAdaptionEnabled>
+          <StartAngle>0</StartAngle>
+          <SubDimensionSetups />
+        </HalfPupilSetup>
+        <TimeSeriesSetup IsActivated="false">
+          <IsLongAsPossible>false</IsLongAsPossible>
+          <IsBurstMode>false</IsBurstMode>
+          <Duration>
+            <Cycles>10</Cycles>
+          </Duration>
+          <IsFastAsPossible>false</IsFastAsPossible>
+          <Interval>
+            <TimeSpan>
+              <Value>0</Value>
+              <DefaultUnitFormat>s</DefaultUnitFormat>
+            </TimeSpan>
+          </Interval>
+          <BeforeHardwareSetting></BeforeHardwareSetting>
+          <AfterHardwareSetting></AfterHardwareSetting>
+          <StartMode>
+            <Manual>
+              <DigitalIn>Trigger In 1</DigitalIn>
+              <DigitalOut>None</DigitalOut>
+              <TimeSpan>
+                <Value>0.001</Value>
+                <DefaultUnitFormat>ms</DefaultUnitFormat>
+              </TimeSpan>
+              <DateTime>
+                <Seconds>0</Seconds>
+                <Minutes>0</Minutes>
+                <Hours>0</Hours>
+              </DateTime>
+              <Interval>0</Interval>
+              <IntervalUnit>ms</IntervalUnit>
+              <MarkerDescription></MarkerDescription>
+            </Manual>
+          </StartMode>
+          <StopMode>
+            <Manual>
+              <DigitalIn>Trigger In 1</DigitalIn>
+              <DigitalOut>None</DigitalOut>
+              <TimeSpan>
+                <Value>0.001</Value>
+                <DefaultUnitFormat>ms</DefaultUnitFormat>
+              </TimeSpan>
+              <DateTime>
+                <Seconds>0</Seconds>
+                <Minutes>0</Minutes>
+                <Hours>0</Hours>
+              </DateTime>
+              <Interval>0</Interval>
+              <IntervalUnit>ms</IntervalUnit>
+              <MarkerDescription></MarkerDescription>
+            </Manual>
+          </StopMode>
+          <PauseBeginMode>
+            <Manual>
+              <DigitalIn>Trigger In 1</DigitalIn>
+              <DigitalOut>None</DigitalOut>
+              <TimeSpan>
+                <Value>0.001</Value>
+                <DefaultUnitFormat>ms</DefaultUnitFormat>
+              </TimeSpan>
+              <DateTime>
+                <Seconds>0</Seconds>
+                <Minutes>0</Minutes>
+                <Hours>0</Hours>
+              </DateTime>
+              <Interval>0</Interval>
+              <IntervalUnit>ms</IntervalUnit>
+              <MarkerDescription></MarkerDescription>
+            </Manual>
+          </PauseBeginMode>
+          <PauseEndMode>
+            <Manual>
+              <DigitalIn>Trigger In 1</DigitalIn>
+              <DigitalOut>None</DigitalOut>
+              <TimeSpan>
+                <Value>0.001</Value>
+                <DefaultUnitFormat>ms</DefaultUnitFormat>
+              </TimeSpan>
+              <DateTime>
+                <Seconds>0</Seconds>
+                <Minutes>0</Minutes>
+                <Hours>0</Hours>
+              </DateTime>
+              <Interval>0</Interval>
+              <IntervalUnit>ms</IntervalUnit>
+              <MarkerDescription></MarkerDescription>
+            </Manual>
+          </PauseEndMode>
+          <StartNextTimeSliceMode>
+            <Manual>
+              <DigitalIn>Trigger In 1</DigitalIn>
+              <DigitalOut>None</DigitalOut>
+              <TimeSpan>
+                <Value>0.001</Value>
+                <DefaultUnitFormat>ms</DefaultUnitFormat>
+              </TimeSpan>
+              <DateTime>
+                <Seconds>0</Seconds>
+                <Minutes>0</Minutes>
+                <Hours>0</Hours>
+              </DateTime>
+              <Interval>0</Interval>
+              <IntervalUnit>ms</IntervalUnit>
+              <MarkerDescription></MarkerDescription>
+            </Manual>
+          </StartNextTimeSliceMode>
+          <TimeSeriesTriggerIntervalModeCollection />
+          <TimeSeriesTriggerMarkerModeCollection />
+          <SwitchCollection />
+          <SetupExtensions />
+          <SubDimensionSetups />
+        </TimeSeriesSetup>
+        <ZStackSetup IsActivated="false">
+          <IsCenterMode>false</IsCenterMode>
+          <IsIntervalKept>true</IsIntervalKept>
+          <Offset>0</Offset>
+          <RefractiveIndexCorrection>1</RefractiveIndexCorrection>
+          <UseFocusBacklashCorrection>true</UseFocusBacklashCorrection>
+          <DelayAfterFocusMove>0</DelayAfterFocusMove>
+          <EnforceOptimalZDistance>false</EnforceOptimalZDistance>
+          <EnforceMovementAgainstGravity>true</EnforceMovementAgainstGravity>
+          <First>
+            <Distance>
+              <Value>-2E-06</Value>
+              <DefaultUnitFormat>um</DefaultUnitFormat>
+            </Distance>
+          </First>
+          <Last>
+            <Distance>
+              <Value>2E-06</Value>
+              <DefaultUnitFormat>um</DefaultUnitFormat>
+            </Distance>
+          </Last>
+          <Interval>
+            <Distance>
+              <Value>1E-06</Value>
+              <DefaultUnitFormat>um</DefaultUnitFormat>
+            </Distance>
+          </Interval>
+          <SetupExtensions>
+            <SetupExtension>
+              <LsmZStackSetup IsActivated="false">
+                <Extrapolate>false</Extrapolate>
+                <UseSplineInterpolation>false</UseSplineInterpolation>
+                <EnableTest>false</EnableTest>
+                <UseAutoBrightnessCorrection>false</UseAutoBrightnessCorrection>
+                <UseOptimizeSectioningAndStep>false</UseOptimizeSectioningAndStep>
+                <UseFastZ>false</UseFastZ>
+                <UseZPiezo>false</UseZPiezo>
+                <AttachTopoReference>true</AttachTopoReference>
+                <AttenuationFactor>0</AttenuationFactor>
+                <IsHighIntensityEnabled>false</IsHighIntensityEnabled>
+                <ZPositionCorrectionSettings />
+              </LsmZStackSetup>
+            </SetupExtension>
+          </SetupExtensions>
+          <SubDimensionSetups />
+        </ZStackSetup>
+        <ApoTomeAcquisitionSetup IsActivated="false">
+          <PhaseCount>0</PhaseCount>
+          <IsOnlineProcessing>false</IsOnlineProcessing>
+          <SubDimensionSetups />
+        </ApoTomeAcquisitionSetup>
+        <CorrelativeSetup IsActivated="false">
+          <HolderDocument>
+            <Image />
+            <Delta1To2>
+              <X>0</X>
+              <Y>0</Y>
+            </Delta1To2>
+            <Delta2To3>
+              <X>0</X>
+              <Y>0</Y>
+            </Delta2To3>
+            <HolderName></HolderName>
+            <IsReadOnly>false</IsReadOnly>
+            <Calibration>
+              <Marker1>
+                <X>NaN</X>
+                <Y>NaN</Y>
+                <Z>NaN</Z>
+              </Marker1>
+              <Marker2>
+                <X>NaN</X>
+                <Y>NaN</Y>
+                <Z>NaN</Z>
+              </Marker2>
+              <Marker3>
+                <X>NaN</X>
+                <Y>NaN</Y>
+                <Z>NaN</Z>
+              </Marker3>
+              <StageRotation>NaN</StageRotation>
+              <CorrectedMarkerDeltas>
+                <Delta1To2>
+                  <X>NaN</X>
+                  <Y>NaN</Y>
+                </Delta1To2>
+                <Delta2To3>
+                  <X>NaN</X>
+                  <Y>NaN</Y>
+                </Delta2To3>
+              </CorrectedMarkerDeltas>
+            </Calibration>
+            <IsHolderEnabled>true</IsHolderEnabled>
+            <HolderNumber />
+            <CorrelativeSessionId>91b2ff2b-112b-4a39-bf74-391a044a9a06</CorrelativeSessionId>
+          </HolderDocument>
+          <SubDimensionSetups />
+        </CorrelativeSetup>
+      </SubDimensionSetups>
+      <HelperSetups>
+        <AcquisitionModeSetup IsActivated="true">
+          <SelectedDetector>MTBLSMImagingDevice</SelectedDetector>
+          <Detectors>
+            <Detector Id="MTBLSMImagingDevice">
+              <TrackNumber Status="Valid">
+                <TrackNumber>
+                  <SpeedInfoData xsd="" xsi="">
+                    <Tracks>
+                      <SpeedInfoTrackData DetectionModeTypeName="Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionModeSetup">
+                        <Channels>
+                          <SpeedInfoChannelData NumberOfSubChannels="1" IsBinnedMeta="false" MinimumPixelTimeMicroSecs="0" IsPhotonCounting="false"></SpeedInfoChannelData>
+                        </Channels>
+                      </SpeedInfoTrackData>
+                      <SpeedInfoTrackData DetectionModeTypeName="Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionModeSetup">
+                        <Channels>
+                          <SpeedInfoChannelData NumberOfSubChannels="1" IsBinnedMeta="false" MinimumPixelTimeMicroSecs="0" IsPhotonCounting="false"></SpeedInfoChannelData>
+                        </Channels>
+                      </SpeedInfoTrackData>
+                      <SpeedInfoTrackData DetectionModeTypeName="Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionModeSetup">
+                        <Channels>
+                          <SpeedInfoChannelData NumberOfSubChannels="1" IsBinnedMeta="false" MinimumPixelTimeMicroSecs="0" IsPhotonCounting="false"></SpeedInfoChannelData>
+                        </Channels>
+                      </SpeedInfoTrackData>
+                      <SpeedInfoTrackData DetectionModeTypeName="Zeiss.Micro.LSM.Acquisition.Lsm880ChannelTrackDetectionModeSetup">
+                        <Channels>
+                          <SpeedInfoChannelData NumberOfSubChannels="1" IsBinnedMeta="false" MinimumPixelTimeMicroSecs="0" IsPhotonCounting="false"></SpeedInfoChannelData>
+                        </Channels>
+                      </SpeedInfoTrackData>
+                    </Tracks>
+                  </SpeedInfoData>
+                </TrackNumber>
+              </TrackNumber>
+              <SimulateInService Status="Valid">false</SimulateInService>
+              <RoiRotation Status="Valid">0</RoiRotation>
+              <RoiCenterOffsetX Status="Valid">0</RoiCenterOffsetX>
+              <RoiCenterOffsetY Status="Valid">0</RoiCenterOffsetY>
+              <Zoom Status="Valid">1,1</Zoom>
+              <ScanSpeed Status="Valid">8</ScanSpeed>
+              <ScanFrequencyOverride Status="Valid">-1</ScanFrequencyOverride>
+              <ScanAreaMode Status="Valid">Frame</ScanAreaMode>
+              <FrameSize Status="Valid">1024,1024</FrameSize>
+              <FrameOffset Status="Valid">0,0</FrameOffset>
+              <SpotScanPixelAggregationSize Status="Valid">1000,1</SpotScanPixelAggregationSize>
+              <Frame Status="Valid">512,512,1024,1024</Frame>
+              <ImageFrame Status="Valid">512,512,1024,1024</ImageFrame>
+              <BitsPerPixel Status="Valid">16</BitsPerPixel>
+              <AveragingNumber Status="Valid">4</AveragingNumber>
+              <AveragingMethod Status="Valid">Mean</AveragingMethod>
+              <AveragingMode Status="Valid">Line</AveragingMode>
+              <HdrNumber Status="Valid">1</HdrNumber>
+              <HdrMethod Status="Valid">Illumination</HdrMethod>
+              <HdrIntensity Status="Valid">1</HdrIntensity>
+              <IsHdrActivated Status="Valid">false</IsHdrActivated>
+              <ScanDirection Status="Valid">Bidirectional</ScanDirection>
+              <ScannerCorrectionX Status="Valid">0</ScannerCorrectionX>
+              <ScannerCorrectionY Status="Valid">0</ScannerCorrectionY>
+              <TrackMultiplexType Status="Valid" IsActivated="true">Line</TrackMultiplexType>
+              <LineStep Status="Valid">1</LineStep>
+              <ColumnStep Status="Valid">1</ColumnStep>
+              <UsesOnlineCalibration Status="Valid">false</UsesOnlineCalibration>
+              <DisableBlanking Status="Valid">false</DisableBlanking>
+              <HdrKeepRawImageData Status="Valid">true</HdrKeepRawImageData>
+              <DoAiryScanBeamCentralizingInContinuousScan Status="Valid">false</DoAiryScanBeamCentralizingInContinuousScan>
+              <DoAiryScanBeamCentralizingInSlowTimeSeries Status="Valid">false</DoAiryScanBeamCentralizingInSlowTimeSeries>
+              <SamplingMode Status="Valid">User</SamplingMode>
+              <Sampling Status="Valid">1</Sampling>
+              <Fps Status="Valid">0</Fps>
+              <SplineSupportPoints Status="Valid"></SplineSupportPoints>
+              <ScaledImageRectangle Status="Valid">424.265,424.265,848.53,848.53</ScaledImageRectangle>
+              <ScaledImageRectangleSize Status="Valid">848.53,848.53</ScaledImageRectangleSize>
+              <LineStepInterpolation Status="Valid" IsActivated="true">true</LineStepInterpolation>
+            </Detector>
+          </Detectors>
+          <Devices />
+          <MixedMode>
+            <DisparityWarpingActivated>false</DisparityWarpingActivated>
+            <DisparityMapFile></DisparityMapFile>
+            <DoAutoScalingSynchronization>false</DoAutoScalingSynchronization>
+            <SelectedScalingMaster>LSM</SelectedScalingMaster>
+            <UsedExternalImagePixelDistance>0,0</UsedExternalImagePixelDistance>
+          </MixedMode>
+        </AcquisitionModeSetup>
+        <AutoImmersionSetup IsActivated="false">
+          <ImmersionTimeInterval>0</ImmersionTimeInterval>
+          <ImmersionTravelDistance>0</ImmersionTravelDistance>
+          <IsBubbleEliminationMovementEnabled>false</IsBubbleEliminationMovementEnabled>
+          <BubbleEliminationMovementTargetX>20000</BubbleEliminationMovementTargetX>
+          <BubbleEliminationMovementTargetY>20000</BubbleEliminationMovementTargetY>
+        </AutoImmersionSetup>
+        <BleachingSetup IsActivated="false">
+          <BleachSettingsName>not defined</BleachSettingsName>
+          <BleachSettingsType>BleachingSetupExtensionLsm880</BleachSettingsType>
+          <BeforeHardwareSetting></BeforeHardwareSetting>
+          <AfterHardwareSetting></AfterHardwareSetting>
+          <ExtensionSettings IsActivated="false">
+            <BleachingComponentId>MTBLSMImagingDevice</BleachingComponentId>
+            <RegionSpecificSettings>false</RegionSpecificSettings>
+            <LaserLineSettings />
+            <AlternateZPosition>0</AlternateZPosition>
+            <HasRepetition>false</HasRepetition>
+            <HasStartIndex>false</HasStartIndex>
+            <IntensityThreshold>50</IntensityThreshold>
+            <Iterations>1</Iterations>
+            <SpotBleachDuration>500</SpotBleachDuration>
+            <Repetition>1</Repetition>
+            <SetAlternateScanSpeed>false</SetAlternateScanSpeed>
+            <AlternateScanSpeed>1</AlternateScanSpeed>
+            <SetAlternateZPosition>false</SetAlternateZPosition>
+            <StartIndex>0</StartIndex>
+            <StopOnIntensityDrop>false</StopOnIntensityDrop>
+            <ZoomBleach>false</ZoomBleach>
+            <ProtectDetectorDuringBleach>false</ProtectDetectorDuringBleach>
+            <InteractiveBleachingSetup IsActivated="true">
+              <Iterations>1</Iterations>
+              <TriggerBehaviour>0</TriggerBehaviour>
+              <Stencils />
+            </InteractiveBleachingSetup>
+            <BleachTimeSeriesTimeSeriesMode>
+              <OnTrigger>
+                <DigitalIn>None</DigitalIn>
+                <DigitalOut>None</DigitalOut>
+                <TimeSpan>
+                  <Value>0.001</Value>
+                  <DefaultUnitFormat>ms</DefaultUnitFormat>
+                </TimeSpan>
+                <DateTime>
+                  <Seconds>0</Seconds>
+                  <Minutes>0</Minutes>
+                  <Hours>0</Hours>
+                </DateTime>
+                <Interval>0</Interval>
+                <IntervalUnit>ms</IntervalUnit>
+                <MarkerDescription></MarkerDescription>
+              </OnTrigger>
+            </BleachTimeSeriesTimeSeriesMode>
+          </ExtensionSettings>
+        </BleachingSetup>
+        <DynamicsSetup IsActivated="false" GraphicScale="1" Id="637085734156601958" />
+        <ExperimentModifierRulesSetup IsActivated="false">
+          <Flags>
+            <RunMode></RunMode>
+          </Flags>
+        </ExperimentModifierRulesSetup>
+        <ExperimentRegionsSetup IsActivated="false">
+          <FitFrameSizeToRegions>false</FitFrameSizeToRegions>
+          <ImageCenterAsCoordinateReference>true</ImageCenterAsCoordinateReference>
+          <Regions />
+        </ExperimentRegionsSetup>
+        <FocusSetup IsActivated="true">
+          <RepetitionSettingsMode>Standard</RepetitionSettingsMode>
+          <FocusStrategy IsActivated="true">
+            <StrategyMode>None</StrategyMode>
+            <ReferenceChannelId>637090783096972717</ReferenceChannelId>
+            <FixedZPosition>0</FixedZPosition>
+            <UseZPositionFromTilesSetup>true</UseZPositionFromTilesSetup>
+            <ExecutionInTileRegionMode>CenterOfRegion</ExecutionInTileRegionMode>
+            <SupportPointsMode>FixedZPosition</SupportPointsMode>
+            <FocusZStackMode>FixedZ</FocusZStackMode>
+            <WaitPositionMode>CenterOfFirstRegion</WaitPositionMode>
+            <WaitPositionX>0</WaitPositionX>
+            <WaitPositionY>0</WaitPositionY>
+            <WaitPositionZ>0</WaitPositionZ>
+            <IsUpdatePositionedRegionsToClientEnabled>true</IsUpdatePositionedRegionsToClientEnabled>
+            <PositionedRegionsUpdateMode>CumulatedPositions</PositionedRegionsUpdateMode>
+            <BreakAfterSupportPointsDetermination>false</BreakAfterSupportPointsDetermination>
+            <ErrorNotificationHints>None</ErrorNotificationHints>
+            <AdditionalSupportPointOffset>0</AdditionalSupportPointOffset>
+            <TimeSeriesIntervalInfo>
+              <IsActivated>false</IsActivated>
+              <IsMainIntervalEnabled>true</IsMainIntervalEnabled>
+              <IsSubIntervalEnabled>false</IsSubIntervalEnabled>
+              <MainInterval>1</MainInterval>
+              <SubInterval>1</SubInterval>
+            </TimeSeriesIntervalInfo>
+            <RegionsIntervalInfo>
+              <IsActivated>false</IsActivated>
+              <IsMainIntervalEnabled>true</IsMainIntervalEnabled>
+              <IsSubIntervalEnabled>false</IsSubIntervalEnabled>
+              <MainInterval>1</MainInterval>
+              <SubInterval>1</SubInterval>
+            </RegionsIntervalInfo>
+            <TilesIntervalInfo>
+              <IsActivated>false</IsActivated>
+              <IsMainIntervalEnabled>true</IsMainIntervalEnabled>
+              <IsSubIntervalEnabled>false</IsSubIntervalEnabled>
+              <MainInterval>1</MainInterval>
+              <SubInterval>1</SubInterval>
+            </TilesIntervalInfo>
+            <HardwareAutofocusOptions>
+              <IsSupportedBySoftwareAutofocus>false</IsSupportedBySoftwareAutofocus>
+            </HardwareAutofocusOptions>
+            <HardwareAutofocusSupportPointsModeOptions>
+              <IsSupportedBySoftwareAutofocus>false</IsSupportedBySoftwareAutofocus>
+            </HardwareAutofocusSupportPointsModeOptions>
+          </FocusStrategy>
+          <Autofocus Id="Autofocus">
+            <AutofocusStrategyMode Status="Valid">Software</AutofocusStrategyMode>
+            <AutofocusSignalQualityThreshold Status="Valid">50</AutofocusSignalQualityThreshold>
+          </Autofocus>
+          <HardwareAutofocus Id="MTBAutoFocus">
+            <Period>0</Period>
+            <AutofocusMountingAngle>0</AutofocusMountingAngle>
+            <AutofocusPositionOffset>0</AutofocusPositionOffset>
+            <AutofocusOperationMode>Exact</AutofocusOperationMode>
+            <AutofocusSpecimenType>Reflective</AutofocusSpecimenType>
+          </HardwareAutofocus>
+          <SoftwareAutofocus>
+            <ReflectionMode>Disabled</ReflectionMode>
+            <ReflectionModeOffset>-120</ReflectionModeOffset>
+            <AutofocusRegion>
+              <X>0</X>
+              <Y>0</Y>
+              <DX>1</DX>
+              <DY>1</DY>
+            </AutofocusRegion>
+            <BacklashStepsize>2</BacklashStepsize>
+            <DepthOfFocus>3.25</DepthOfFocus>
+            <DoBleachingCorrection>true</DoBleachingCorrection>
+            <InitialDirection>0</InitialDirection>
+            <IsAutomaticRange>true</IsAutomaticRange>
+            <LowerLimit>100</LowerLimit>
+            <PredefinedStepsize>Optimal</PredefinedStepsize>
+            <SharpnessMeasureMethod>Intensity</SharpnessMeasureMethod>
+            <RelativeSearchRange>130</RelativeSearchRange>
+            <SearchRangeType>Relative</SearchRangeType>
+            <SearchStrategy>Exhaustive</SearchStrategy>
+            <SharpnessMeasureSet Name="Best" Aggregator="RootMeanSquare">
+              <SharpnessMeasure DecisionWeight="1" ScoreType="HaarGradient">
+                <Parameters>
+                  <Parameter>1</Parameter>
+                </Parameters>
+              </SharpnessMeasure>
+              <SharpnessMeasure DecisionWeight="2" ScoreType="HaarGradient">
+                <Parameters>
+                  <Parameter>2</Parameter>
+                </Parameters>
+              </SharpnessMeasure>
+              <SharpnessMeasure DecisionWeight="3" ScoreType="HaarGradient">
+                <Parameters>
+                  <Parameter>3</Parameter>
+                </Parameters>
+              </SharpnessMeasure>
+            </SharpnessMeasureSet>
+            <UpperLimit>-100</UpperLimit>
+            <UseAcquisitionROI>true</UseAcquisitionROI>
+            <UseCameraParameters>false</UseCameraParameters>
+            <UseChannelInformation>true</UseChannelInformation>
+            <IsLiveAnalysisReportingEnabled>false</IsLiveAnalysisReportingEnabled>
+            <Extensions>
+              <Extension ID="urn:uuid:23da5db8-181d-49fa-83e5-df1c2d42f0b8" Name="LsmAutofocusCoarseSearchParameters">
+                <Mode>SinglePeak</Mode>
+                <EnforceMovementAgainstGravity>true</EnforceMovementAgainstGravity>
+                <ExtendedParameters />
+              </Extension>
+              <Extension ID="urn:uuid:e291569a-8562-4dd2-8f37-d0afa3e81a20" Name="LsmAutofocusParameters">
+                <SearchMode>Fine, CoarseAuto</SearchMode>
+              </Extension>
+            </Extensions>
+          </SoftwareAutofocus>
+          <DefiniteFocus IsActivated="false">
+            <IsContinuousStabilizationEnabled>false</IsContinuousStabilizationEnabled>
+            <ContinuousStabilizationMode>Periodic</ContinuousStabilizationMode>
+            <Period>10</Period>
+            <OperationMode>Exact</OperationMode>
+            <IsPausedDuringAcquisition>true</IsPausedDuringAcquisition>
+            <SkipInitialization>false</SkipInitialization>
+            <DelayOnFirstTileInRegion>0</DelayOnFirstTileInRegion>
+          </DefiniteFocus>
+        </FocusSetup>
+        <LinkamRampSetup IsActivated="false">
+          <Rate>10</Rate>
+          <Limit>50</Limit>
+          <HoldTime>0</HoldTime>
+          <RampType>None</RampType>
+        </LinkamRampSetup>
+        <RatioSetup IsActivated="false">
+          <IsRatioImageGenerated>false</IsRatioImageGenerated>
+          <SelectedColorMode>Palette</SelectedColorMode>
+          <Color>#00FFFFFF</Color>
+          <PaletteName>rainbow</PaletteName>
+          <RatioDisplayMinimum>0</RatioDisplayMinimum>
+          <RatioDisplayMaximum>10</RatioDisplayMaximum>
+          <RatioMethod>DualWavelength</RatioMethod>
+          <SelectedReferenceIdChannel1>0</SelectedReferenceIdChannel1>
+          <SelectedReferenceIdChannel2>0</SelectedReferenceIdChannel2>
+          <RatioBackgroundCorrection>None</RatioBackgroundCorrection>
+          <BackgroundCorrectionChannel1>0</BackgroundCorrectionChannel1>
+          <BackgroundCorrectionChannel2>0</BackgroundCorrectionChannel2>
+          <BackgroundCorrectionFaktor1>1</BackgroundCorrectionFaktor1>
+          <BackgroundCorrectionFaktor2>1</BackgroundCorrectionFaktor2>
+          <AverageFrame>5</AverageFrame>
+          <Multiplicator>1</Multiplicator>
+          <IsOptionalThreshold>false</IsOptionalThreshold>
+          <OptionalThresholdChannel1>0</OptionalThresholdChannel1>
+          <OptionalThresholdChannel2>0</OptionalThresholdChannel2>
+          <ThresholdChannelOrderId1>0</ThresholdChannelOrderId1>
+          <ThresholdChannelOrderId2>0</ThresholdChannelOrderId2>
+          <IsRatioClipping>true</IsRatioClipping>
+          <RatioClipping>10</RatioClipping>
+          <IsRatioCalculationEnabled>true</IsRatioCalculationEnabled>
+          <IsRatioReferenceImageDefined>true</IsRatioReferenceImageDefined>
+          <AverageStartFrame>1</AverageStartFrame>
+          <AverageEndFrame>1</AverageEndFrame>
+        </RatioSetup>
+        <ResetDetectorSetup IsActivated="true">
+          <ResetDetectorsInTilesExperiment>true</ResetDetectorsInTilesExperiment>
+        </ResetDetectorSetup>
+        <TempSeriesSetup IsActivated="false">
+          <TemperatureStep>0</TemperatureStep>
+        </TempSeriesSetup>
+        <DisableBlankingSetup IsActivated="false" />
+        <BleachFrameSynchronizationSetup IsActivated="false" />
+        <ExperimentRemoteProcessingSetup IsActivated="false">
+          <OutputFolder>\</OutputFolder>
+          <IsAutoSubFolder>false</IsAutoSubFolder>
+          <FileName>New_processed.czi</FileName>
+          <UseSuffix>false</UseSuffix>
+          <Suffix>processed</Suffix>
+          <AutoOpenProcessedImage>false</AutoOpenProcessedImage>
+        </ExperimentRemoteProcessingSetup>
+      </HelperSetups>
+    </AcquisitionBlock>
+  </ExperimentBlocks>
+  <HardwareSettingsPool>
+    <HardwareSetting Name="EmptyBeforeSetting">
+      <ParameterCollection Id="MTBTLLampChanger">
+        <PositionName Status="Valid" IsActivated="true">Mirror.Left</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed Status="Valid" IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsInvis">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.1520-117</PositionName>
+        <Position Status="Valid" IsActivated="true">3</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsVis">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.2175-136</PositionName>
+        <Position Status="Valid" IsActivated="true">2</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880Sbs">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Mirror</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880EmissionFilterSR">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Plate</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SpectralGroup">
+        <OperationMode Status="Valid" IsActivated="true">Channel</OperationMode>
+        <Bands Status="Valid" IsActivated="true">
+          <Bands>
+            <BandState>
+              <Left>539.10694267251654</Left>
+              <Right>733.225688657568</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>short</DetectorId>
+            </BandState>
+          </Bands>
+        </Bands>
+        <LaserBlocker0 Status="Valid" IsActivated="true">-1</LaserBlocker0>
+        <LaserBlocker1 Status="Valid" IsActivated="true">-1</LaserBlocker1>
+        <LambdaModeCenterWavelength Status="Valid" IsActivated="true">-1</LambdaModeCenterWavelength>
+        <LambdaModeSlitWidth Status="Valid" IsActivated="true">-1</LambdaModeSlitWidth>
+        <ReflectionEnabled Status="Valid" IsActivated="true">false</ReflectionEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorShort">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">515.96736596737</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880PinholeDiameter">
+        <Position Status="Valid" IsActivated="true" Unit="µm">652.36674130596</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorLong">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">650</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorMeta">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">650</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SRMetaDetector">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">700</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+        <DeactivateCrosstalkCorrection Status="Valid" IsActivated="true">false</DeactivateCrosstalkCorrection>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSMTPmt">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">650</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBSideportChanger">
+        <Position IsActivated="true">2</Position>
+        <PositionName IsActivated="true">Aquila.SideportElement_100%LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBReflectorChanger">
+        <Position IsActivated="true">1</Position>
+        <PositionName IsActivated="true">Reflector.none</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBOptovarChanger">
+        <Position IsActivated="true">2</Position>
+        <PositionName IsActivated="true">Aquila.Tubelens LSM</PositionName>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="EmptyAfterSetting" />
+    <HardwareSetting Name="Experiment_Before" />
+    <HardwareSetting Name="AcquisitionBlock_Before" />
+    <HardwareSetting Name="EmptyBeforeSetting2">
+      <ParameterCollection Id="MTBTLLampChanger">
+        <PositionName Status="Valid" IsActivated="true">Mirror.Left</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed Status="Valid" IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsInvis">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.1520-117</PositionName>
+        <Position Status="Valid" IsActivated="true">3</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsVis">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.2175-136</PositionName>
+        <Position Status="Valid" IsActivated="true">2</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880Sbs">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Mirror</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880EmissionFilterSR">
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Plate</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SpectralGroup">
+        <OperationMode Status="Valid" IsActivated="true">Channel</OperationMode>
+        <Bands Status="Valid" IsActivated="true">
+          <Bands>
+            <BandState>
+              <Left>539.10694267251654</Left>
+              <Right>733.225688657568</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>short</DetectorId>
+            </BandState>
+          </Bands>
+        </Bands>
+        <LaserBlocker0 Status="Valid" IsActivated="true">-1</LaserBlocker0>
+        <LaserBlocker1 Status="Valid" IsActivated="true">-1</LaserBlocker1>
+        <LambdaModeCenterWavelength Status="Valid" IsActivated="true">-1</LambdaModeCenterWavelength>
+        <LambdaModeSlitWidth Status="Valid" IsActivated="true">-1</LambdaModeSlitWidth>
+        <ReflectionEnabled Status="Valid" IsActivated="true">false</ReflectionEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorShort">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">515.96736596737</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880PinholeDiameter">
+        <Position Status="Valid" IsActivated="true" Unit="µm">652.36674130596</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorLong">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">650</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorMeta">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">650</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SRMetaDetector">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">700</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+        <DeactivateCrosstalkCorrection Status="Valid" IsActivated="true">false</DeactivateCrosstalkCorrection>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSMTPmt">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">650</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBSideportChanger">
+        <Position IsActivated="true">2</Position>
+        <PositionName IsActivated="true">Aquila.SideportElement_100%LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBReflectorChanger">
+        <Position IsActivated="true">1</Position>
+        <PositionName IsActivated="true">Reflector.none</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBOptovarChanger">
+        <Position IsActivated="true">2</Position>
+        <PositionName IsActivated="true">Aquila.Tubelens LSM</PositionName>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="EmptyAfterSetting2" />
+    <HardwareSetting Name="Before Exp [DAPI, EGFP, mCher, AF647] Smart">
+      <ParameterCollection Id="MTBHXP120Shutter">
+        <IsClosed IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBRLShutter">
+        <IsClosed IsActivated="true">false</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="After Exp [DAPI, EGFP, mCher, AF647] Smart">
+      <ParameterCollection Id="MTBHXP120Shutter">
+        <IsClosed IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBRLShutter">
+        <IsClosed IsActivated="true">false</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="Before [AF647] Smart LSM">
+      <ParameterCollection Id="MTBSideportChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.SideportElement_100%LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBReflectorChanger">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Reflector.none</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBOptovarChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.Tubelens LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880Sbs">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Mirror</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsVis">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.2175-136</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsInvis">
+        <Position Status="Valid" IsActivated="true">3</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.1520-117</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880EmissionFilterSR">
+        <Position Status="Valid" IsActivated="true">6</Position>
+        <PositionName Status="Valid" IsActivated="true">AiryscanEmissionFilter.2284-692</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorMeta">
+        <IsEnabled Status="Valid" IsActivated="true">true</IsEnabled>
+        <MinMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">500</MinMasterGain>
+        <MaxMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">1250</MaxMasterGain>
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">700</DetectorGain>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880PinholeDiameter">
+        <Position Status="Valid" IsActivated="true" Unit="µm">24.567548651908</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLLampChanger">
+        <PositionName Status="Valid" IsActivated="true">Mirror.Left</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed Status="Valid" IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SpectralGroup">
+        <OperationMode Status="Valid" IsActivated="true">Channel</OperationMode>
+        <Bands Status="Valid" IsActivated="true">
+          <Bands>
+            <BandState>
+              <Left>409.78657616892917</Left>
+              <Right>480.43975781809684</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>short</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>490.58613439542478</Left>
+              <Right>632.97261560457514</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>middle</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>644.9614170947707</Left>
+              <Right>720.013540242208</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>long</DetectorId>
+            </BandState>
+          </Bands>
+        </Bands>
+        <LaserBlocker0 Status="Valid" IsActivated="true">-1</LaserBlocker0>
+        <LaserBlocker1 Status="Valid" IsActivated="true">-1</LaserBlocker1>
+        <LambdaModeCenterWavelength Status="Valid" IsActivated="true">-1</LambdaModeCenterWavelength>
+        <LambdaModeSlitWidth Status="Valid" IsActivated="true">-1</LambdaModeSlitWidth>
+        <ReflectionEnabled Status="Valid" IsActivated="true">false</ReflectionEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorShort">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorLong">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SRMetaDetector">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+        <DeactivateCrosstalkCorrection Status="Valid" IsActivated="true">false</DeactivateCrosstalkCorrection>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSMTPmt">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="After [AF647] Smart LSM" />
+    <HardwareSetting Name="Before [mCher] Smart LSM">
+      <ParameterCollection Id="MTBSideportChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.SideportElement_100%LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBReflectorChanger">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Reflector.none</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBOptovarChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.Tubelens LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880Sbs">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Mirror</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsVis">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.2175-136</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsInvis">
+        <Position Status="Valid" IsActivated="true">3</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.1520-117</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880EmissionFilterSR">
+        <Position Status="Valid" IsActivated="true">6</Position>
+        <PositionName Status="Valid" IsActivated="true">AiryscanEmissionFilter.2284-692</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorMeta">
+        <IsEnabled Status="Valid" IsActivated="true">true</IsEnabled>
+        <MinMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">500</MinMasterGain>
+        <MaxMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">1250</MaxMasterGain>
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">700</DetectorGain>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880PinholeDiameter">
+        <Position Status="Valid" IsActivated="true" Unit="µm">24.567548651908</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLLampChanger">
+        <PositionName Status="Valid" IsActivated="true">Mirror.Left</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed Status="Valid" IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SpectralGroup">
+        <OperationMode Status="Valid" IsActivated="true">Channel</OperationMode>
+        <Bands Status="Valid" IsActivated="true">
+          <Bands>
+            <BandState>
+              <Left>409.78657616892917</Left>
+              <Right>480.43975781809684</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>short</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>490.58613439542478</Left>
+              <Right>632.97261560457514</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>middle</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>644.9614170947707</Left>
+              <Right>720.013540242208</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>long</DetectorId>
+            </BandState>
+          </Bands>
+        </Bands>
+        <LaserBlocker0 Status="Valid" IsActivated="true">-1</LaserBlocker0>
+        <LaserBlocker1 Status="Valid" IsActivated="true">-1</LaserBlocker1>
+        <LambdaModeCenterWavelength Status="Valid" IsActivated="true">-1</LambdaModeCenterWavelength>
+        <LambdaModeSlitWidth Status="Valid" IsActivated="true">-1</LambdaModeSlitWidth>
+        <ReflectionEnabled Status="Valid" IsActivated="true">false</ReflectionEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorShort">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorLong">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SRMetaDetector">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+        <DeactivateCrosstalkCorrection Status="Valid" IsActivated="true">false</DeactivateCrosstalkCorrection>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSMTPmt">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="After [mCher] Smart LSM" />
+    <HardwareSetting Name="Before [EGFP] Smart LSM">
+      <ParameterCollection Id="MTBSideportChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.SideportElement_100%LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBReflectorChanger">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Reflector.none</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBOptovarChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.Tubelens LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880Sbs">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Mirror</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsVis">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.2175-136</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsInvis">
+        <Position Status="Valid" IsActivated="true">3</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.1520-117</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880EmissionFilterSR">
+        <Position Status="Valid" IsActivated="true">6</Position>
+        <PositionName Status="Valid" IsActivated="true">AiryscanEmissionFilter.2284-692</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorMeta">
+        <IsEnabled Status="Valid" IsActivated="true">true</IsEnabled>
+        <MinMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">500</MinMasterGain>
+        <MaxMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">1250</MaxMasterGain>
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">700</DetectorGain>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880PinholeDiameter">
+        <Position Status="Valid" IsActivated="true" Unit="µm">24.567548651908</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLLampChanger">
+        <PositionName Status="Valid" IsActivated="true">Mirror.Left</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed Status="Valid" IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SpectralGroup">
+        <OperationMode Status="Valid" IsActivated="true">Channel</OperationMode>
+        <Bands Status="Valid" IsActivated="true">
+          <Bands>
+            <BandState>
+              <Left>409.78657616892917</Left>
+              <Right>480.43975781809684</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>short</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>490.58613439542478</Left>
+              <Right>632.97261560457514</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>middle</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>644.9614170947707</Left>
+              <Right>720.013540242208</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>long</DetectorId>
+            </BandState>
+          </Bands>
+        </Bands>
+        <LaserBlocker0 Status="Valid" IsActivated="true">-1</LaserBlocker0>
+        <LaserBlocker1 Status="Valid" IsActivated="true">-1</LaserBlocker1>
+        <LambdaModeCenterWavelength Status="Valid" IsActivated="true">-1</LambdaModeCenterWavelength>
+        <LambdaModeSlitWidth Status="Valid" IsActivated="true">-1</LambdaModeSlitWidth>
+        <ReflectionEnabled Status="Valid" IsActivated="true">false</ReflectionEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorShort">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorLong">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SRMetaDetector">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+        <DeactivateCrosstalkCorrection Status="Valid" IsActivated="true">false</DeactivateCrosstalkCorrection>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSMTPmt">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="After [EGFP] Smart LSM" />
+    <HardwareSetting Name="Before [DAPI] Smart LSM">
+      <ParameterCollection Id="MTBSideportChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.SideportElement_100%LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBReflectorChanger">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Reflector.none</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBOptovarChanger">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Aquila.Tubelens LSM</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880Sbs">
+        <Position Status="Valid" IsActivated="true">1</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.Mirror</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsVis">
+        <Position Status="Valid" IsActivated="true">2</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.2175-136</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880MbsInvis">
+        <Position Status="Valid" IsActivated="true">3</Position>
+        <PositionName Status="Valid" IsActivated="true">Beamsplitter.1520-117</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880EmissionFilterSR">
+        <Position Status="Valid" IsActivated="true">6</Position>
+        <PositionName Status="Valid" IsActivated="true">AiryscanEmissionFilter.2284-692</PositionName>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorMeta">
+        <IsEnabled Status="Valid" IsActivated="true">true</IsEnabled>
+        <MinMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">500</MinMasterGain>
+        <MaxMasterGain Status="Valid" IsActivated="true" IsReadOnly="true">1250</MaxMasterGain>
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">700</DetectorGain>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880PinholeDiameter">
+        <Position Status="Valid" IsActivated="true" Unit="µm">24.567548651908</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLLampChanger">
+        <PositionName Status="Valid" IsActivated="true">Mirror.Left</PositionName>
+        <Position Status="Valid" IsActivated="true">1</Position>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBTLShutter">
+        <IsClosed Status="Valid" IsActivated="true">true</IsClosed>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SpectralGroup">
+        <OperationMode Status="Valid" IsActivated="true">Channel</OperationMode>
+        <Bands Status="Valid" IsActivated="true">
+          <Bands>
+            <BandState>
+              <Left>409.78657616892917</Left>
+              <Right>480.43975781809684</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>short</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>490.58613439542478</Left>
+              <Right>632.97261560457514</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>middle</DetectorId>
+            </BandState>
+            <BandState>
+              <Left>644.9614170947707</Left>
+              <Right>720.013540242208</Right>
+              <IsFixed>false</IsFixed>
+              <DetectorId>long</DetectorId>
+            </BandState>
+          </Bands>
+        </Bands>
+        <LaserBlocker0 Status="Valid" IsActivated="true">-1</LaserBlocker0>
+        <LaserBlocker1 Status="Valid" IsActivated="true">-1</LaserBlocker1>
+        <LambdaModeCenterWavelength Status="Valid" IsActivated="true">-1</LambdaModeCenterWavelength>
+        <LambdaModeSlitWidth Status="Valid" IsActivated="true">-1</LambdaModeSlitWidth>
+        <ReflectionEnabled Status="Valid" IsActivated="true">false</ReflectionEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorShort">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880DetectorLong">
+        <DetectorGain Status="Valid" IsActivated="true" Unit="V">600</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSM880SRMetaDetector">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+        <DeactivateCrosstalkCorrection Status="Valid" IsActivated="true">false</DeactivateCrosstalkCorrection>
+      </ParameterCollection>
+      <ParameterCollection Id="MTBLSMTPmt">
+        <DetectorGain Status="Valid" IsActivated="true">0</DetectorGain>
+        <IsEnabled Status="Valid" IsActivated="true">false</IsEnabled>
+      </ParameterCollection>
+    </HardwareSetting>
+    <HardwareSetting Name="After [DAPI] Smart LSM" />
+  </HardwareSettingsPool>
+  <ExperimentFeedback IsActivated="false">
+    <IsSynchronous>true</IsSynchronous>
+    <IsSynchronousToAnalysis>true</IsSynchronousToAnalysis>
+    <IsSynchronousToFile>false</IsSynchronousToFile>
+    <AllowNonExperimentObservablesToTriggerScript>false</AllowNonExperimentObservablesToTriggerScript>
+    <DeadlockTimeout>10</DeadlockTimeout>
+    <PreScript></PreScript>
+    <LoopScript></LoopScript>
+    <PostScript></PostScript>
+    <IsWarningPopupShown>true</IsWarningPopupShown>
+    <AreDebugMessagesEnabled>false</AreDebugMessagesEnabled>
+    <Actions />
+  </ExperimentFeedback>
+  <AdditionalSettings />
+</HardwareExperiment>
