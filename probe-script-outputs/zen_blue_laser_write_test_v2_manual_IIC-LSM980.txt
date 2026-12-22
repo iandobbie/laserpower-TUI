@@ -1,0 +1,35 @@
+ZEN blue laser write test v2   2026-12-22 12:19:35   component MTBLKM980LaserLine488
+MODE = manual, scan running = True
+original Intensity = '0.0010019910631792'  (type str)   read took 0.002 s
+all parameters of MTBLKM980LaserLine488: IsEnabled, Intensity, IsTuning, MaxPowerMilliWatts, LaserLineStatus
+  [before] MTBLKM980Laser488: IsEnabled='true', LaserStatus='Ready', IsWarmingUp='false', WarmUpProgress=''
+  [before] MTBLKM980LaserLine488: IsEnabled='false', Intensity='0.0010019910631792', IsTuning='false', LaserLineStatus='NotSupported'
+  [before] MTBLKM980Shutter488: IsClosed='false'
+
+setting Intensity = 0.0020039821263583999 (float) ...
+    in the setting object after SetParameter(float 0.0020039821263583999): '0.0020039821263584'
+    ApplyHardwareSetting took 2.787 s
+    read back from hardware 1 s later: '0.0010019910631792'  (unchanged)
+
+setting Intensity = 0.0020039821263583999 (string) ...
+    in the setting object after SetParameter(str '0.0020039821263583999'): '0.0020039821263583999'
+    ApplyHardwareSetting took 2.830 s
+    read back from hardware 1 s later: '0.0010019910631792'  (unchanged)
+
+setting Intensity = 0.010019910631792001 (float) ...
+    in the setting object after SetParameter(float 0.010019910631792001): '0.010019910631792'
+    ApplyHardwareSetting took 2.856 s
+    read back from hardware 1 s later: '0.0010019910631792'  (unchanged)
+
+setting Intensity = 0.010019910631792001 (string) ...
+    in the setting object after SetParameter(str '0.010019910631792001'): '0.010019910631792001'
+    ApplyHardwareSetting took 2.884 s
+    read back from hardware 1 s later: '0.0010019910631792'  (unchanged)
+
+restoring original '0.0010019910631792' ...
+    in the setting object after SetParameter(float 0.0010019910631792): '0.0010019910631792'
+  restore apply took 2.867 s
+  value after restore: '0.0010019910631792'  (original was '0.0010019910631792')
+  [after] MTBLKM980Laser488: IsEnabled='true', LaserStatus='Ready', IsWarmingUp='false', WarmUpProgress=''
+  [after] MTBLKM980LaserLine488: IsEnabled='false', Intensity='0.0010019910631792', IsTuning='false', LaserLineStatus='NotSupported'
+  [after] MTBLKM980Shutter488: IsClosed='false'

@@ -1,0 +1,46 @@
+ZEN blue laser write test v2   2026-12-22 12:17:54   component MTBLKM980LaserLine488
+MODE = off, scan running = False
+original Intensity = '0.0010010871387561'  (type str)   read took 0.004 s
+all parameters of MTBLKM980LaserLine488: IsEnabled, Intensity, IsTuning, MaxPowerMilliWatts, LaserLineStatus
+  [before] MTBLKM980Laser488: IsEnabled='true', LaserStatus='WarmingUp', IsWarmingUp='true', WarmUpProgress=''
+  [before] MTBLKM980LaserLine488: IsEnabled='false', Intensity='0.0010010871387561', IsTuning='true', LaserLineStatus='NotSupported'
+  [before] MTBLKM980Shutter488: IsClosed='true'
+
+setting Intensity = 0.0020021742775122001 (float) ...
+    in the setting object after SetParameter(float 0.0020021742775122001): '0.0020021742775122'
+    ApplyHardwareSetting took 2.913 s
+    read back from hardware 1 s later: '0.0010010871387561'  (unchanged)
+
+setting Intensity = 0.0020021742775122001 (string) ...
+    in the setting object after SetParameter(str '0.0020021742775122001'): '0.0020021742775122001'
+    ApplyHardwareSetting took 2.847 s
+    read back from hardware 1 s later: '0.0010010871387561'  (unchanged)
+
+setting Intensity = 0.010010871387561 (float) ...
+    in the setting object after SetParameter(float 0.010010871387561): '0.010010871387561'
+    ApplyHardwareSetting took 2.821 s
+    read back from hardware 1 s later: '0.0010010871387561'  (unchanged)
+
+setting Intensity = 0.010010871387561 (string) ...
+    in the setting object after SetParameter(str '0.010010871387561'): '0.010010871387561'
+    ApplyHardwareSetting took 2.837 s
+    read back from hardware 1 s later: '0.0010010871387561'  (unchanged)
+
+setting Intensity = 0.10010871387561 (float) ...
+    in the setting object after SetParameter(float 0.10010871387561): '0.10010871387561'
+    ApplyHardwareSetting took 2.825 s
+    read back from hardware 1 s later: '0.0010010871387561'  (unchanged)
+
+setting Intensity = 0.10010871387561 (string) ...
+    in the setting object after SetParameter(str '0.10010871387561'): '0.10010871387561'
+    ApplyHardwareSetting took 2.838 s
+    read back from hardware 1 s later: '0.0010019910631792'  <-- CHANGED
+
+restoring original '0.0010010871387561' ...
+    in the setting object after SetParameter(float 0.0010010871387561): '0.0010010871387561'
+  restore apply took 2.883 s
+  value after restore: '0.0010019910631792'  (original was '0.0010010871387561')
+  !! DIFFERENT from the original: please set MTBLKM980LaserLine488 back by hand in ZEN
+  [after] MTBLKM980Laser488: IsEnabled='true', LaserStatus='Ready', IsWarmingUp='false', WarmUpProgress=''
+  [after] MTBLKM980LaserLine488: IsEnabled='false', Intensity='0.0010019910631792', IsTuning='false', LaserLineStatus='NotSupported'
+  [after] MTBLKM980Shutter488: IsClosed='true'
