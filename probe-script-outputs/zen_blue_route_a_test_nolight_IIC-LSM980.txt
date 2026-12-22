@@ -1,0 +1,26 @@
+ZEN blue route A test   2026-12-22 12:39:02   line 488 nm   levels [0.20000000000000001, 1.0, 5.0]   ALLOW_LIGHT=False
+active experiment: C:\Users\zeiss\Documents\Carl Zeiss\ZEN\Documents\Experiment Setups\Zeiss Confocal 405_488_561_639 4track Line.czexp
+using track 1 '488' (enabled lines [488]); other tracks deactivated in the copy
+
+== level 0.2 % ==
+  [1797961143.903] wrote laserpower_tmp.czexp (Intensity 0.2 -> 0.2) in 0.387 s
+  [1797961145.889] loaded via GetByName(full path) in 1.984 s
+  [1797961145.890] SetActive took 0.001 s; active experiment is now laserpower_tmp.czexp
+  (dry run: no scan started)
+
+== level 1.0 % ==
+  [1797961146.070] wrote laserpower_tmp.czexp (Intensity 0.2 -> 1.0) in 0.180 s
+  LoadCore failed (cannot access protected member LoadCore without a python subclass of ZenCategori); using GetByName again
+  [1797961148.005] reloaded via GetByName(full path) in 1.935 s
+  [1797961148.005] SetActive took 0.000 s; active experiment is now laserpower_tmp.czexp
+  (dry run: no scan started)
+
+== level 5.0 % ==
+  [1797961148.186] wrote laserpower_tmp.czexp (Intensity 1.0 -> 5.0) in 0.181 s
+  LoadCore failed (cannot access protected member LoadCore without a python subclass of ZenCategori); using GetByName again
+  [1797961150.194] reloaded via GetByName(full path) in 2.007 s
+  [1797961150.194] SetActive took 0.000 s; active experiment is now laserpower_tmp.czexp
+  (dry run: no scan started)
+
+original experiment active again: Zeiss Confocal 405_488_561_639 4track Line.czexp
+deleted temporary copy

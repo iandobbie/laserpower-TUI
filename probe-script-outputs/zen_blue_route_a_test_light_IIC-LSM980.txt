@@ -1,0 +1,56 @@
+ZEN blue route A test   2026-12-22 12:41:12   line 488 nm   levels [0.20000000000000001, 1.0, 5.0]   ALLOW_LIGHT=True
+active experiment: C:\Users\zeiss\Documents\Carl Zeiss\ZEN\Documents\Experiment Setups\Zeiss Confocal 405_488_561_639 4track Line.czexp
+using track 1 '488' (enabled lines [488]); other tracks deactivated in the copy
+
+== level 0.2 % ==
+  [1797961273.213] wrote laserpower_tmp.czexp (Intensity 0.2 -> 0.2) in 0.198 s
+  [1797961275.146] loaded via GetByName(full path) in 1.932 s
+  [1797961275.146] SetActive took 0.000 s; active experiment is now laserpower_tmp.czexp
+  [1797961275.146] hardware before scan: Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961275.189] starting scan ...
+  [1797961279.265] StartContinuous returned; running=True
+  [1797961280.408] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961281.525] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961282.558] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961283.573] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961284.603] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961285.625] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961286.412] stopped (running=False, stop took 0.44 s)
+  [1797961286.412] hardware after scan: Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+
+== level 1.0 % ==
+  [1797961286.599] wrote laserpower_tmp.czexp (Intensity 0.2 -> 1.0) in 0.185 s
+  LoadCore failed (cannot access protected member LoadCore without a python subclass of ZenCategori); using GetByName again
+  [1797961289.196] reloaded via GetByName(full path) in 2.597 s
+  [1797961289.196] SetActive took 0.000 s; active experiment is now laserpower_tmp.czexp
+  [1797961289.196] hardware before scan: Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961289.198] starting scan ...
+  [1797961292.413] StartContinuous returned; running=True
+  [1797961293.595] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961294.854] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961295.894] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961297.028] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961298.084] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961299.129] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961299.712] stopped (running=False, stop took 0.00 s)
+  [1797961299.712] hardware after scan: Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+
+== level 5.0 % ==
+  [1797961299.902] wrote laserpower_tmp.czexp (Intensity 1.0 -> 5.0) in 0.188 s
+  LoadCore failed (cannot access protected member LoadCore without a python subclass of ZenCategori); using GetByName again
+  [1797961302.210] reloaded via GetByName(full path) in 2.308 s
+  [1797961302.210] SetActive took 0.000 s; active experiment is now laserpower_tmp.czexp
+  [1797961302.210] hardware before scan: Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961302.220] starting scan ...
+  [1797961302.497] StartContinuous returned; running=True
+  [1797961303.681] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961304.967] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961305.996] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961307.010] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961308.067] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961309.088] Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+  [1797961309.834] stopped (running=False, stop took 0.41 s)
+  [1797961309.834] hardware after scan: Laser488.IsEnabled=true  Laser488.LaserStatus=Ready  LaserLine488.Intensity=0.0010019910631792  Shutter488.IsClosed=true  MonitordiodeInternValue.Position=210.683875  MonitordiodeExternValue.Position=232.8928952
+
+original experiment active again: Zeiss Confocal 405_488_561_639 4track Line.czexp
+deleted temporary copy
