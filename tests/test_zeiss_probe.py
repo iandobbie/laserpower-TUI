@@ -30,5 +30,5 @@ def test_blue_macros_are_python2_compatible_text():
     assert len(macros) >= 2
     for path in macros:
         src = path.read_text()
-        assert 'f"' not in src and "f'" not in src, path.name
-        ast.parse(src)  # valid syntax for the running Python (print_function future import)
+        tree = ast.parse(src)  # valid syntax for the running Python (print_function future import)
+        assert not any(isinstance(n, ast.JoinedStr) for n in ast.walk(tree)), path.name + ": f-string"

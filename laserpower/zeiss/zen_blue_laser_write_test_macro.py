@@ -18,9 +18,16 @@ SAFETY
 Version 2: tries several test values (x2, x10, x100 of the original, plus the string form), checks
 whether the setting object itself accepted the value BEFORE applying, and records the state of the
 laser and shutter, so the report separates "setting object ignored it", "hardware ignored it" and
-"value was snapped to a step". Run it twice: once with the lasers off, once with the laser for that
-line switched ON in ZEN's normal way (laser dialog; leave shutters alone - they stay closed, so no
-light reaches the sample). The macro never enables a laser itself.
+"value was snapped to a step". Run it twice: once with MODE off (lasers idle), once with MODE manual
+while a Live scan is running. The macro never enables a laser or opens a shutter itself.
+
+MODE (below):
+  off      (default) refuses to run if a scan is running; no light is emitted. Lasers are idle.
+  manual   for the laser-ON test. YOU start a Live scan in ZEN's normal way first (the system then
+           switches the laser on by itself); the macro does not start or stop any scan. LIGHT IS
+           EMITTED, so: put the power meter on the objective or use a beam stop/no sample, never
+           look into the objective, and select only the track for TEST_LINE in the experiment.
+           In this mode only x2 and x10 are tried. Stop the Live scan yourself afterwards.
 
 Edit TEST_LINE below if you want a different line (405, 488, 561 or 639).
 Output: Documents\\zen_blue_laser_write_test_<computer>.txt. IronPython 2.7.
@@ -32,7 +39,8 @@ import sys
 import time
 
 TEST_LINE = "488"
-FACTORS = (2.0, 10.0, 100.0)  # test values = original * factor
+MODE = "off"   # "off" or "manual" (see above)
+FACTORS = (2.0, 10.0, 100.0)  # test values = original * factor ("manual" uses only the first two)
 PARAM = "Intensity"
 
 lines = []
@@ -89,9 +97,15 @@ def main():
     except NameError:
         say("Run this inside ZEN.")
         return
-    if Zen.Acquisition.IsLiveRunning or Zen.Acquisition.IsContinuousRunning:  # noqa: F821
-        say("A live/continuous scan is running - stop it first. Nothing was changed.")
+    running = Zen.Acquisition.IsLiveRunning or Zen.Acquisition.IsContinuousRunning  # noqa: F821
+    say("MODE = %s, scan running = %s" % (MODE, running))
+    if MODE == "off" and running:
+        say("A live/continuous scan is running - stop it first (or set MODE = 'manual'). Nothing was changed.")
         return
+    if MODE == "manual" and not running:
+        say("MODE is 'manual' but no Live/Continuous scan is running. Start Live in ZEN first. Nothing was changed.")
+        return
+    factors = FACTORS[:2] if MODE == "manual" else FACTORS
 
     hs, orig, dt = read_value(cid)
     say("original %s = %r  (type %s)   read took %.3f s" % (PARAM, orig, type(orig).__name__, dt))
@@ -106,7 +120,7 @@ def main():
         say("could not list parameters: %s" % e)
     state("before", TEST_LINE)
     try:
-        for factor in FACTORS:
+        for factor in factors:
             for as_string in (False, True):
                 test = orig_f * factor
                 say("")
